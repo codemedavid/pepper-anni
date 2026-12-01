@@ -1060,7 +1060,7 @@ Please confirm this order. Thank you!
                                             }`}
                                     >
                                         <p className="font-bold text-charcoal-900 text-sm mb-1">{loc.name || loc.id.replace('_', ' & ')}</p>
-                                        <p className="text-xs text-brand-600 font-medium">₱{loc.fee}</p>
+                                        <p className="text-xs text-brand-600 font-medium">{loc.fee === 0 ? 'FREE SHIPPING' : `₱${loc.fee}`}</p>
                                     </button>
                                 ))}
                         </div>
