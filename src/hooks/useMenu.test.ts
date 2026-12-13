@@ -109,6 +109,32 @@ describe('useMenu', () => {
       expect(result.current.error).toBeNull();
     });
 
+    it('only loads available products by default (storefront)', async () => {
+      const { result } = renderHook(() => useMenu());
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      expect(mockEq).toHaveBeenCalledWith('available', true);
+    });
+
+    it('loads unavailable products too when includeUnavailable is set (admin)', async () => {
+      const unavailable = { ...mockProducts[1], id: 'prod-3', name: 'Hidden', available: false };
+      mockSelect.mockReturnValue({ eq: mockEq, order: mockOrder1 });
+      mockOrder2.mockResolvedValue({ data: [...mockProducts, unavailable], error: null });
+
+      const { result } = renderHook(() => useMenu({ includeUnavailable: true }));
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      expect(mockEq).not.toHaveBeenCalled();
+      expect(result.current.products).toHaveLength(3);
+      expect(result.current.products.find(p => p.id === 'prod-3')?.available).toBe(false);
+    });
+
     it('sorts variations by quantity_mg ascending', async () => {
       const { result } = renderHook(() => useMenu());
 

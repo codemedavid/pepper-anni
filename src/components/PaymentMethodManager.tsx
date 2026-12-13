@@ -8,7 +8,7 @@ interface PaymentMethodManagerProps {
 }
 
 const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) => {
-  const { paymentMethods, addPaymentMethod, updatePaymentMethod, deletePaymentMethod, refetchAll } = usePaymentMethods();
+  const { paymentMethods, addPaymentMethod, updatePaymentMethod, deletePaymentMethod } = usePaymentMethods({ includeInactive: true });
   const [currentView, setCurrentView] = useState<'list' | 'add' | 'edit'>('list');
   const [editingMethod, setEditingMethod] = useState<PaymentMethod | null>(null);
   const [formData, setFormData] = useState({
@@ -21,9 +21,6 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
     sort_order: 0
   });
 
-  React.useEffect(() => {
-    refetchAll();
-  }, []);
 
   const handleAddMethod = () => {
     const nextSortOrder = Math.max(...paymentMethods.map(m => m.sort_order), 0) + 1;

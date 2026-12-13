@@ -2,7 +2,16 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Product, ProductVariation } from '../types';
 
-export function useMenu() {
+interface UseMenuOptions {
+  /**
+   * When true, products marked unavailable are also loaded. Admin screens need
+   * this so a product can be switched back to "Available" after being hidden.
+   * The storefront leaves it off and only sees available products.
+   */
+  includeUnavailable?: boolean;
+}
+
+export function useMenu({ includeUnavailable = false }: UseMenuOptions = {}) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,17 +37,23 @@ export function useMenu() {
     return () => {
       supabase.removeChannel(productsChannel);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeUnavailable]);
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
 
       // Single query with embedded join — replaces N+1 per-product variation queries
-      const { data, error } = await supabase
+      let query = supabase
         .from('products')
-        .select('*, product_variations(*)')
-        .eq('available', true)
+        .select('*, product_variations(*)');
+
+      if (!includeUnavailable) {
+        query = query.eq('available', true);
+      }
+
+      const { data, error } = await query
         .order('featured', { ascending: false })
         .order('name', { ascending: true });
 

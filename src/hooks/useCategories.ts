@@ -11,7 +11,12 @@ export interface Category {
   updated_at: string;
 }
 
-export const useCategories = () => {
+interface UseCategoriesOptions {
+  /** Admin screens pass true so inactive categories stay visible and can be re-activated. */
+  includeInactive?: boolean;
+}
+
+export const useCategories = ({ includeInactive = false }: UseCategoriesOptions = {}) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,10 +25,15 @@ export const useCategories = () => {
     try {
       setLoading(true);
 
-      const { data, error: fetchError } = await supabase
+      let query = supabase
         .from('categories')
-        .select('*')
-        .eq('active', true)
+        .select('*');
+
+      if (!includeInactive) {
+        query = query.eq('active', true);
+      }
+
+      const { data, error: fetchError } = await query
         .order('sort_order', { ascending: true });
 
       if (fetchError) throw fetchError;
@@ -155,7 +165,7 @@ export const useCategories = () => {
 
     // Real-time subscription handles live updates — no need for focus refetch
     const categoriesChannel = supabase
-      .channel('categories-changes')
+      .channel(`categories-changes-${includeInactive ? 'all' : 'active'}-${Date.now()}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'categories' },
@@ -166,7 +176,8 @@ export const useCategories = () => {
     return () => {
       supabase.removeChannel(categoriesChannel);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeInactive]);
 
   return {
     categories,

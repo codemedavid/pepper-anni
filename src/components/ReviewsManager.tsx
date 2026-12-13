@@ -75,7 +75,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
         toggleFeatured,
         toggleActive,
     } = useReviewsAdmin();
-    const { products } = useMenu();
+    const { products } = useMenu({ includeUnavailable: true });
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);

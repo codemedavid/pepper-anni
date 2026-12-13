@@ -29,7 +29,7 @@ interface ProtocolManagerProps {
 
 const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
     const { protocols, loading, addProtocol, updateProtocol, deleteProtocol, toggleActive, setAssignments } = useProtocols();
-    const { products } = useMenu();
+    const { products } = useMenu({ includeUnavailable: true });
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [showSettings, setShowSettings] = useState(false);
