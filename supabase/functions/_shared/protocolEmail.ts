@@ -33,6 +33,8 @@ export interface ProtocolLike {
   content_type?: string | null;
   file_url?: string | null;
   file_path?: string | null;
+  /** Image protocols: up to two photos (storage paths or legacy URLs), in order. */
+  photos?: string[] | null;
   /** Legacy single-product link, treated as an assignment. */
   product_id?: string | null;
 }
@@ -45,6 +47,14 @@ export interface ResolvedProtocol extends ProtocolLike {
 /** A resolved protocol plus the link the email should use for its file (signed URL or legacy file_url). */
 export interface EmailProtocol extends ResolvedProtocol {
   download_url?: string | null;
+  /** Image protocols with several photos: one signed link per photo, in order (takes precedence). */
+  download_urls?: (string | null)[] | null;
+}
+
+/** One button / line in the email. */
+export interface FileLink {
+  url: string;
+  label: string;
 }
 
 export interface RenderOptions {
@@ -158,7 +168,7 @@ export function normalizeNotes(notes: ProtocolLike['notes']): string[] {
 }
 
 export function hasFile(p: ProtocolLike): boolean {
-  return !!(p.file_path || p.file_url);
+  return !!(p.file_path || p.file_url || (p.photos && p.photos.length));
 }
 
 /** Text content is shown for text protocols, and for any protocol that has text fields filled in. */
@@ -194,6 +204,24 @@ function fieldRow(label: string, value: string | null | undefined): string {
 
 function fileLabel(p: ProtocolLike): string {
   return p.content_type === 'image' ? 'View protocol image' : 'Download protocol file';
+}
+
+/** Safe links for a protocol's file(s). Two or more photos get numbered labels ("View protocol photo 2"). */
+export function fileLinks(p: EmailProtocol): FileLink[] {
+  const many = (p.download_urls ?? []).map((u) => safeUrl(u ?? null)).filter((u): u is string => !!u);
+  if (many.length > 1) return many.map((url, i) => ({ url, label: `View protocol photo ${i + 1}` }));
+  const single = many[0] ?? safeUrl(p.download_url ?? null);
+  return single ? [{ url: single, label: fileLabel(p) }] : [];
+}
+
+function fileButtonHtml(link: FileLink): string {
+  return (
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top: 14px;"><tr>` +
+    `<td style="border-radius: 10px; background-color: ${COLORS.button};">` +
+    `<a href="${escapeHtml(link.url)}" target="_blank" style="display: inline-block; padding: 11px 22px; font-family: ${FONT}; ` +
+    `font-size: 13px; font-weight: 600; color: ${COLORS.buttonText}; text-decoration: none; border-radius: 10px;">${escapeHtml(link.label)}</a>` +
+    `</td></tr></table>`
+  );
 }
 
 function renderOneHtml(p: EmailProtocol, opts: RenderOptions): string {
@@ -241,16 +269,11 @@ function renderOneHtml(p: EmailProtocol, opts: RenderOptions): string {
   }
 
   if (hasFile(p)) {
-    const url = safeUrl(p.download_url ?? null);
-    if (url) {
-      const ttl = opts.linkTtlDays ? `This link works for ${escapeHtml(opts.linkTtlDays)} days. ` : '';
-      parts.push(
-        `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top: 14px;"><tr>` +
-          `<td style="border-radius: 10px; background-color: ${COLORS.button};">` +
-          `<a href="${escapeHtml(url)}" target="_blank" style="display: inline-block; padding: 11px 22px; font-family: ${FONT}; ` +
-          `font-size: 13px; font-weight: 600; color: ${COLORS.buttonText}; text-decoration: none; border-radius: 10px;">${fileLabel(p)}</a>` +
-          `</td></tr></table>`,
-      );
+    const links = fileLinks(p);
+    if (links.length) {
+      const what = links.length > 1 ? 'These links work' : 'This link works';
+      const ttl = opts.linkTtlDays ? `${what} for ${escapeHtml(opts.linkTtlDays)} days. ` : '';
+      parts.push(links.map(fileButtonHtml).join(''));
       parts.push(
         `<p style="margin: 8px 0 0; font-family: ${FONT}; font-size: 12px; color: ${COLORS.muted}; line-height: 1.5;">${ttl}` +
           `You can always find it in the protocol portal.</p>`,
@@ -310,8 +333,9 @@ export function renderProtocolsText(protocols: EmailProtocol[], opts: RenderOpti
       }
     }
     if (hasFile(p)) {
-      const url = safeUrl(p.download_url ?? null);
-      lines.push(url ? `${fileLabel(p)}: ${url}` : 'Available in the protocol portal.');
+      const links = fileLinks(p);
+      if (links.length) for (const link of links) lines.push(`${link.label}: ${link.url}`);
+      else lines.push('Available in the protocol portal.');
     }
     return lines.join('\n');
   });
@@ -336,13 +360,17 @@ export interface TemplateProtocol {
   storage: string;
   notes: string[];
   has_file: boolean;
+  /** First link (kept for templates written before two-photo protocols). */
   download_url: string;
   download_label: string;
+  /** Every link, e.g. both photos of a two-photo protocol. */
+  downloads: FileLink[];
 }
 
 export function toTemplateProtocols(protocols: EmailProtocol[]): TemplateProtocol[] {
   return protocols.map((p) => {
     const showText = hasTextContent(p);
+    const links = fileLinks(p);
     return {
       name: p.name,
       category: p.category ?? '',
@@ -354,8 +382,9 @@ export function toTemplateProtocols(protocols: EmailProtocol[]): TemplateProtoco
       storage: showText ? p.storage ?? '' : '',
       notes: showText ? normalizeNotes(p.notes) : [],
       has_file: hasFile(p),
-      download_url: safeUrl(p.download_url ?? null) ?? '',
-      download_label: fileLabel(p),
+      download_url: links[0]?.url ?? '',
+      download_label: links[0]?.label ?? fileLabel(p),
+      downloads: links,
     };
   });
 }

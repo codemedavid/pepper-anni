@@ -7,7 +7,7 @@ interface FAQManagerProps {
 }
 
 const FAQManager: React.FC<FAQManagerProps> = ({ onBack }) => {
-    const { faqs, loading, addFAQ, updateFAQ, deleteFAQ, refetch } = useFAQsAdmin();
+    const { faqs, loading, addFAQ, updateFAQ, deleteFAQ } = useFAQsAdmin();
     const [editingId, setEditingId] = useState<string | null>(null);
     const [isAdding, setIsAdding] = useState(false);
     const [formData, setFormData] = useState({
@@ -242,9 +242,9 @@ const FAQManager: React.FC<FAQManagerProps> = ({ onBack }) => {
             <div className="space-y-12">
                 {faqs.length === 0 ? (
                     <div className="text-center py-16 bg-white rounded-xl border border-gray-200 border-dashed">
-                        <HelpCircle className="w-16 h-16 text-gray-300 mx-auto mb-6" />
-                        <p className="text-gray-500 text-lg">No FAQs found. Add your first FAQ above.</p>
-                        <p className="text-sm text-gray-400 mt-2">
+                        <HelpCircle className="w-16 h-16 text-gray-500 mx-auto mb-6" />
+                        <p className="text-gray-600 text-lg">No FAQs found. Add your first FAQ above.</p>
+                        <p className="text-sm text-gray-600 mt-2">
                             Note: If the FAQs table doesn't exist in Supabase, default FAQs will be shown on the website.
                         </p>
                     </div>
@@ -270,7 +270,7 @@ const FAQManager: React.FC<FAQManagerProps> = ({ onBack }) => {
                                             <div className="px-5 py-5 md:px-8 md:py-6 flex flex-col md:flex-row items-start justify-between gap-4 md:gap-6">
                                                 <div className="flex-1 w-full">
                                                     <div className="flex items-center gap-3 mb-3">
-                                                        <span className="text-sm font-mono text-gray-400">#{faq.order_index}</span>
+                                                        <span className="text-sm font-mono text-gray-600">#{faq.order_index}</span>
                                                         {!faq.is_active && (
                                                             <span className="text-xs px-2.5 py-1 rounded-full bg-red-100 text-red-600 font-medium">
                                                                 Hidden
@@ -290,7 +290,7 @@ const FAQManager: React.FC<FAQManagerProps> = ({ onBack }) => {
                                                         onClick={() => toggleActive(faq)}
                                                         className={`p-2.5 rounded-lg transition-colors ${faq.is_active
                                                             ? 'text-green-600 hover:bg-green-50'
-                                                            : 'text-gray-400 hover:bg-gray-100'
+                                                            : 'text-gray-600 hover:bg-gray-100'
                                                             }`}
                                                         title={faq.is_active ? 'Hide FAQ' : 'Show FAQ'}
                                                     >

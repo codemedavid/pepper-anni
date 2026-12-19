@@ -5,17 +5,17 @@ import PromoBanner from './PromoBanner';
 
 // Mock posthog
 const mockCapture = vi.fn();
+const mockIdentifyUser = vi.fn();
 vi.mock('../lib/posthog', () => ({
   default: { capture: (...args: unknown[]) => mockCapture(...args) },
+  identifyUser: (...args: unknown[]) => mockIdentifyUser(...args),
 }));
 
 // Mock supabase - use lazy arrow to avoid hoisting issue
-const mockUpsert = vi.fn().mockResolvedValue({ error: null });
+const mockRpc = vi.fn().mockResolvedValue({ error: null });
 vi.mock('../lib/supabase', () => ({
   supabase: {
-    from: () => ({
-      upsert: (...args: unknown[]) => mockUpsert(...args),
-    }),
+    rpc: (...args: unknown[]) => mockRpc(...args),
   },
 }));
 
@@ -23,7 +23,7 @@ describe('PromoBanner', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    mockUpsert.mockResolvedValue({ error: null });
+    mockRpc.mockResolvedValue({ error: null });
   });
 
   // --- Visibility ---
@@ -79,7 +79,7 @@ describe('PromoBanner', () => {
 
       await userEvent.click(screen.getByText('Join'));
 
-      expect(mockUpsert).not.toHaveBeenCalled();
+      expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('shows validation error for invalid email', async () => {
@@ -90,7 +90,7 @@ describe('PromoBanner', () => {
       await userEvent.click(screen.getByText('Join'));
 
       expect(screen.getByText('Please enter a valid email address')).toBeInTheDocument();
-      expect(mockUpsert).not.toHaveBeenCalled();
+      expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('clears validation error when typing', async () => {
@@ -111,10 +111,14 @@ describe('PromoBanner', () => {
       await userEvent.click(screen.getByText('Join'));
 
       await waitFor(() => {
-        expect(mockUpsert).toHaveBeenCalledWith(
-          { email: 'user@example.com', source: 'tbs_promo_banner' },
-          { onConflict: 'email', ignoreDuplicates: true },
-        );
+        expect(mockRpc).toHaveBeenCalledWith('subscribe_to_promos', {
+          p_email: 'user@example.com',
+          p_source: 'tbs_promo_banner',
+        });
+        expect(mockIdentifyUser).toHaveBeenCalledWith('user@example.com', {
+          subscribed: true,
+          subscription_source: 'promo_banner',
+        });
       });
 
       expect(screen.getByText(/You're in!/)).toBeInTheDocument();
@@ -127,16 +131,16 @@ describe('PromoBanner', () => {
       await userEvent.click(screen.getByText('Join'));
 
       await waitFor(() => {
-        expect(mockUpsert).toHaveBeenCalledWith(
-          { email: 'user@example.com', source: 'tbs_promo_banner' },
-          { onConflict: 'email', ignoreDuplicates: true },
-        );
+        expect(mockRpc).toHaveBeenCalledWith('subscribe_to_promos', {
+          p_email: 'user@example.com',
+          p_source: 'tbs_promo_banner',
+        });
       });
     });
 
     it('shows "Joining..." while submitting', async () => {
-      let resolveInsert!: (value: any) => void;
-      mockUpsert.mockReturnValueOnce(new Promise(r => { resolveInsert = r; }));
+      let resolveRpc!: (value: any) => void;
+      mockRpc.mockReturnValueOnce(new Promise(r => { resolveRpc = r; }));
 
       render(<PromoBanner />);
 
@@ -145,7 +149,7 @@ describe('PromoBanner', () => {
 
       expect(screen.getByText('Joining...')).toBeInTheDocument();
 
-      resolveInsert({ error: null });
+      resolveRpc({ error: null });
       await waitFor(() => {
         expect(screen.getByText(/You're in!/)).toBeInTheDocument();
       });
@@ -155,8 +159,8 @@ describe('PromoBanner', () => {
   // --- Duplicate & Error Handling ---
 
   describe('error handling', () => {
-    it('handles duplicate email silently via upsert', async () => {
-      mockUpsert.mockResolvedValueOnce({ error: null });
+    it('handles duplicate email silently via RPC', async () => {
+      mockRpc.mockResolvedValueOnce({ error: null });
 
       render(<PromoBanner />);
 
@@ -169,7 +173,7 @@ describe('PromoBanner', () => {
     });
 
     it('shows error for non-duplicate DB errors', async () => {
-      mockUpsert.mockResolvedValueOnce({ error: { code: '500', message: 'Server error' } });
+      mockRpc.mockResolvedValueOnce({ error: { code: '500', message: 'Server error' } });
 
       render(<PromoBanner />);
 
@@ -181,8 +185,8 @@ describe('PromoBanner', () => {
       });
     });
 
-    it('shows error when insert throws an exception', async () => {
-      mockUpsert.mockRejectedValueOnce(new Error('Network failure'));
+    it('shows error when RPC throws an exception', async () => {
+      mockRpc.mockRejectedValueOnce(new Error('Network failure'));
 
       render(<PromoBanner />);
 

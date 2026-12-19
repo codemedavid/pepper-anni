@@ -143,7 +143,7 @@ const PromoCodeManager: React.FC = () => {
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="p-4 border-b border-gray-100 flex gap-4">
                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
                         <input
                             type="text"
                             placeholder="Search by code..."
@@ -157,9 +157,9 @@ const PromoCodeManager: React.FC = () => {
                 {/* Card-based layout */}
                 <div className="p-4 space-y-4">
                     {loading ? (
-                        <div className="p-8 text-center text-gray-500">Loading...</div>
+                        <div className="p-8 text-center text-gray-600">Loading...</div>
                     ) : filteredCodes.length === 0 ? (
-                        <div className="p-8 text-center text-gray-500">No promo codes found.</div>
+                        <div className="p-8 text-center text-gray-600">No promo codes found.</div>
                     ) : (
                         filteredCodes.map(code => (
                             <div key={code.id} className="bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-gray-200 transition-colors">
@@ -190,7 +190,7 @@ const PromoCodeManager: React.FC = () => {
                                             : `₱${code.discount_value.toLocaleString()} OFF`}
                                     </span>
                                     {code.min_purchase_amount > 0 && (
-                                        <span className="ml-2 text-xs text-gray-500">
+                                        <span className="ml-2 text-xs text-gray-600">
                                             Min: ₱{code.min_purchase_amount.toLocaleString()}
                                         </span>
                                     )}
@@ -199,7 +199,7 @@ const PromoCodeManager: React.FC = () => {
                                 {/* Status, Usage, Expiry Row */}
                                 <div className="grid grid-cols-3 gap-4 text-sm">
                                     <div>
-                                        <p className="text-gray-400 text-xs uppercase font-medium mb-1">STATUS</p>
+                                        <p className="text-gray-600 text-xs uppercase font-medium mb-1">STATUS</p>
                                         <button
                                             onClick={() => toggleActive(code.id, code.active)}
                                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${code.active
@@ -212,11 +212,11 @@ const PromoCodeManager: React.FC = () => {
                                         </button>
                                     </div>
                                     <div>
-                                        <p className="text-gray-400 text-xs uppercase font-medium mb-1">USAGE</p>
+                                        <p className="text-gray-600 text-xs uppercase font-medium mb-1">USAGE</p>
                                         <p className="font-semibold text-gray-700">{code.usage_count} / {code.usage_limit || '∞'}</p>
                                     </div>
                                     <div>
-                                        <p className="text-gray-400 text-xs uppercase font-medium mb-1">EXPIRY</p>
+                                        <p className="text-gray-600 text-xs uppercase font-medium mb-1">EXPIRY</p>
                                         <p className="font-semibold text-gray-700">
                                             {code.end_date ? new Date(code.end_date).toLocaleDateString() : 'Never'}
                                         </p>
@@ -236,7 +236,7 @@ const PromoCodeManager: React.FC = () => {
                             <h3 className="text-xl font-bold text-gray-900">
                                 {editingCode ? 'Edit Promo Code' : 'Create Promo Code'}
                             </h3>
-                            <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
+                            <button onClick={() => setIsModalOpen(false)} className="text-gray-600 hover:text-gray-900">
                                 <span className="text-2xl">&times;</span>
                             </button>
                         </div>
@@ -247,7 +247,7 @@ const PromoCodeManager: React.FC = () => {
                                 <input
                                     type="text"
                                     required
-                                    className="w-full px-4 py-2 border border-gray-200 rounded-lg uppercase placeholder-gray-400 focus:ring-2 focus:ring-teal-500 focus:border-transparent text-black"
+                                    className="w-full px-4 py-2 border border-gray-200 rounded-lg uppercase placeholder-gray-500 focus:ring-2 focus:ring-teal-500 focus:border-transparent text-black"
                                     placeholder="e.g. SAVE100"
                                     value={formData.code}
                                     onChange={e => setFormData({ ...formData, code: e.target.value })}

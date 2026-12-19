@@ -147,7 +147,7 @@ const Delta: React.FC<{ delta: DeltaType | null; compact?: boolean }> = ({
     ? 'text-emerald-600 bg-emerald-50'
     : negative
     ? 'text-rose-600 bg-rose-50'
-    : 'text-gray-400 bg-gray-100';
+    : 'text-gray-600 bg-gray-100';
 
   const Icon = positive ? ArrowUpRight : negative ? ArrowDownRight : Minus;
 
@@ -206,7 +206,7 @@ const KpiCard: React.FC<KpiCardProps> = ({
         </div>
         <Delta delta={delta} />
       </div>
-      <p className="mt-4 text-sm font-medium text-gray-500">{label}</p>
+      <p className="mt-4 text-sm font-medium text-gray-600">{label}</p>
       <p className="mt-1 text-2xl font-bold text-gray-900 tabular-nums">{value}</p>
     </div>
   );
@@ -255,7 +255,7 @@ const SectionCard: React.FC<SectionCardProps> = ({
 const EmptyState: React.FC<{ message?: string }> = ({
   message = 'No sales in this period yet',
 }) => (
-  <div className="flex items-center justify-center rounded-xl bg-gray-50 py-10 text-sm text-gray-400">
+  <div className="flex items-center justify-center rounded-xl bg-gray-50 py-10 text-sm text-gray-600">
     {message}
   </div>
 );
@@ -556,7 +556,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                 <h1 className="text-lg font-bold text-gray-900">
                   Sales Analytics
                 </h1>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-600">
                   {presetMeta.description}
                   {lastUpdated
                     ? ` · Updated ${formatDateTime(lastUpdated)}`
@@ -580,7 +580,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                     className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-all ${
                       preset === p.key
                         ? 'bg-white text-brand-600 shadow-sm'
-                        : 'text-gray-500 hover:text-gray-900'
+                        : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
                     {p.label}
@@ -684,7 +684,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
                     trendMetric === m.key
                       ? 'bg-white text-brand-600 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-900'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   {m.label}
@@ -710,7 +710,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                   TREND_METRICS.find((m) => m.key === trendMetric)?.label
                 } over ${presetMeta.description}`}
               />
-              <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
+              <div className="mt-3 flex items-center gap-4 text-xs text-gray-600">
                 <span className="flex items-center gap-1.5">
                   <span
                     className="inline-block h-2 w-3 rounded-full"
@@ -792,7 +792,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
               <div className="-mx-2 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-400">
+                    <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-600">
                       <th className="px-2 py-2">#</th>
                       <th className="px-2 py-2">Product</th>
                       <th className="px-2 py-2 text-right">Units</th>
@@ -808,14 +808,14 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                         key={p.product_id || p.product_name}
                         className="border-b border-gray-50 transition-colors hover:bg-gray-50/60"
                       >
-                        <td className="px-2 py-2.5 font-semibold text-gray-400 tabular-nums">
+                        <td className="px-2 py-2.5 font-semibold text-gray-600 tabular-nums">
                           {i + 1}
                         </td>
                         <td className="px-2 py-2.5">
                           <span className="block truncate font-medium text-gray-900">
                             {p.product_name}
                           </span>
-                          <span className="block truncate text-xs text-gray-400">
+                          <span className="block truncate text-xs text-gray-600">
                             {p.category ?? 'Uncategorized'}
                           </span>
                         </td>
@@ -825,7 +825,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                         <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-gray-900">
                           {formatPrice(p.revenue)}
                         </td>
-                        <td className="px-2 py-2.5 text-right tabular-nums text-gray-500">
+                        <td className="px-2 py-2.5 text-right tabular-nums text-gray-600">
                           {formatPct1(p.share)}
                         </td>
                         <td className="px-2 py-2.5">
@@ -904,7 +904,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                   centerLabel="Customers"
                 />
                 <div className="rounded-xl bg-gray-50 px-4 py-3">
-                  <p className="text-xs font-medium text-gray-500">
+                  <p className="text-xs font-medium text-gray-600">
                     Repeat rate (all-time)
                   </p>
                   <p className="text-lg font-bold text-gray-900">
@@ -936,7 +936,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
               <div className="-mx-2 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-400">
+                    <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-600">
                       <th className="px-2 py-2">Customer</th>
                       <th className="px-2 py-2 text-right">Orders</th>
                       <th className="px-2 py-2 text-right">LTV</th>
@@ -953,7 +953,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                           <span className="block truncate font-medium text-gray-900">
                             {c.name || c.email}
                           </span>
-                          <span className="block truncate text-xs text-gray-400">
+                          <span className="block truncate text-xs text-gray-600">
                             {c.email}
                           </span>
                         </td>
@@ -963,7 +963,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                         <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-gray-900">
                           {formatPrice(c.revenue)}
                         </td>
-                        <td className="px-2 py-2.5 text-right text-xs text-gray-500">
+                        <td className="px-2 py-2.5 text-right text-xs text-gray-600">
                           {formatDate(c.lastOrder)}
                         </td>
                       </tr>
@@ -1065,7 +1065,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
                 ariaLabel="Orders by day of week and hour of day"
               />
               <div>
-                <p className="mb-2 text-xs font-medium text-gray-500">
+                <p className="mb-2 text-xs font-medium text-gray-600">
                   Orders by weekday
                 </p>
                 <BarChart
@@ -1086,7 +1086,7 @@ const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({ onBack }) => {
             icon={AlertTriangle}
             iconColor="amber"
           >
-            <p className="-mt-2 mb-4 text-sm text-gray-500">
+            <p className="-mt-2 mb-4 text-sm text-gray-600">
               Fast-moving products running low on stock.
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

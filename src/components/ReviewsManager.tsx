@@ -48,7 +48,7 @@ const StarRating: React.FC<{ value: number | null; onChange: (v: number | null) 
                 <Star
                     className={`w-6 h-6 transition-colors ${value && n <= value
                         ? 'text-amber-400 fill-amber-400'
-                        : 'text-gray-300 hover:text-amber-300'
+                        : 'text-gray-500 hover:text-amber-300'
                         }`}
                 />
             </button>
@@ -57,7 +57,7 @@ const StarRating: React.FC<{ value: number | null; onChange: (v: number | null) 
             <button
                 type="button"
                 onClick={() => onChange(null)}
-                className="ml-2 text-xs text-gray-400 hover:text-gray-600"
+                className="ml-2 text-xs text-gray-600 hover:text-gray-900"
             >
                 clear
             </button>
@@ -193,7 +193,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                     <MessageSquareQuote className="w-6 h-6 text-gray-900" />
                     <div>
                         <h2 className="text-xl font-bold text-gray-900">Reviews</h2>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-600">
                             {reviews.length} total · {activeCount} visible · {featuredCount} featured
                         </p>
                     </div>
@@ -226,7 +226,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                         <button
                             type="button"
                             onClick={resetForm}
-                            className="p-2 hover:bg-gray-100 rounded-lg text-gray-500"
+                            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -278,7 +278,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Review text
-                            <span className="text-gray-400 font-normal"> (text and/or image required)</span>
+                            <span className="text-gray-600 font-normal"> (text and/or image required)</span>
                         </label>
                         <textarea
                             value={formData.review_text || ''}
@@ -326,7 +326,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                                 }
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent text-gray-900"
                             />
-                            <p className="text-xs text-gray-400 mt-1">Lower shows first.</p>
+                            <p className="text-xs text-gray-600 mt-1">Lower shows first.</p>
                         </div>
 
                         <div className="flex flex-col gap-3 justify-center">
@@ -382,9 +382,9 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
             {/* List */}
             {reviews.length === 0 && !isFormOpen ? (
                 <div className="text-center py-16 bg-white border border-dashed border-gray-300 rounded-2xl">
-                    <MessageSquareQuote className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 font-medium">No reviews yet.</p>
-                    <p className="text-gray-400 text-sm">Add your first review to build the review wall.</p>
+                    <MessageSquareQuote className="w-10 h-10 text-gray-500 mx-auto mb-3" />
+                    <p className="text-gray-600 font-medium">No reviews yet.</p>
+                    <p className="text-gray-600 text-sm">Add your first review to build the review wall.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -404,7 +404,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                                             </span>
                                         )}
                                         {!r.is_active && (
-                                            <span className="text-[10px] font-bold uppercase tracking-wide text-gray-500 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-full">
+                                            <span className="text-[10px] font-bold uppercase tracking-wide text-gray-600 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-full">
                                                 Hidden
                                             </span>
                                         )}
@@ -434,7 +434,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                                         title={r.featured ? 'Unfeature' : 'Feature'}
                                         className={`p-2 rounded-lg transition-colors ${r.featured
                                             ? 'text-amber-500 hover:bg-amber-50'
-                                            : 'text-gray-400 hover:bg-gray-100'
+                                            : 'text-gray-600 hover:bg-gray-100'
                                             }`}
                                     >
                                         <Sparkles className="w-4 h-4" />
@@ -442,7 +442,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                                     <button
                                         onClick={() => toggleActive(r)}
                                         title={r.is_active ? 'Hide' : 'Show'}
-                                        className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
+                                        className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
                                     >
                                         {r.is_active ? (
                                             <Eye className="w-4 h-4" />
@@ -453,7 +453,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                                     <button
                                         onClick={() => openEdit(r)}
                                         title="Edit"
-                                        className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+                                        className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
                                     >
                                         <Edit2 className="w-4 h-4" />
                                     </button>

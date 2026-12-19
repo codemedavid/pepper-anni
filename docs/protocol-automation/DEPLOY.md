@@ -26,6 +26,8 @@ Or paste these into the SQL editor, in this order:
 1. `supabase/migrations/20261102000000_protocol_foundation.sql`
 2. `supabase/migrations/20261102000100_protocol_delivery.sql`
 3. `supabase/migrations/20261102000200_protocol_lockdown.sql`
+4. `supabase/migrations/20261105000000_protocol_photos.sql` (up to 2 photos per image protocol; backfills
+   existing images as photo 1). Redeploy `protocol-admin`, `protocol-portal` and `protocol-delivery` after it.
 
 Check that the config row picked up the edge-function URL and PostHog key from the Telegram config:
 ```sql

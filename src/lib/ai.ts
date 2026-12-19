@@ -1,5 +1,3 @@
-import { Protocol } from '../hooks/useProtocols';
-
 // Define the shape of the AI response we expect
 interface AIProtocolResponse {
     dosage: string;

@@ -20,6 +20,12 @@ export interface Protocol {
     file_path?: string | null;
     /** Short-lived signed URL for admin preview (protocol-admin `list`). */
     signed_url?: string | null;
+    /** Image protocols: up to two photos (storage paths or legacy URLs), in order. Admin only. */
+    photos?: string[];
+    /** Admin preview URLs aligned with `photos` (null when a file could not be signed). */
+    photo_urls?: (string | null)[];
+    /** Portal: display URLs for every photo of an image protocol, in order. */
+    image_urls?: string[];
     product_id?: string | null;
     /** Products this protocol is assigned to (product_protocols). */
     product_ids?: string[];
@@ -32,14 +38,14 @@ export interface Protocol {
 /** Fields an admin can write. name + category are required on create. */
 export type ProtocolInput = Partial<
     Pick<Protocol, 'dosage' | 'frequency' | 'duration' | 'notes' | 'storage' | 'sort_order' | 'active' |
-        'content_type' | 'file_url' | 'file_path' | 'product_id'>
+        'content_type' | 'file_url' | 'file_path' | 'product_id' | 'photos'>
 > & { name: string; category: string };
 
 type Result<T = unknown> = { success: boolean; data?: T; error?: string };
 
 const WRITABLE: (keyof Protocol)[] = [
     'name', 'category', 'dosage', 'frequency', 'duration', 'notes', 'storage', 'sort_order', 'active',
-    'content_type', 'file_url', 'file_path', 'product_id',
+    'content_type', 'file_url', 'file_path', 'product_id', 'photos',
 ];
 
 function pickWritable(input: Partial<Protocol>): Record<string, unknown> {

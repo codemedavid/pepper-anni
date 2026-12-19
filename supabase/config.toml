@@ -27,3 +27,7 @@ verify_jwt = false
 
 [functions.protocol-delivery-status]
 verify_jwt = false
+
+# Business Management suite (admin session token / Vault dispatch secret auth).
+[functions.business-admin]
+verify_jwt = false

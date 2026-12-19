@@ -8,6 +8,9 @@
 //   list                                        -> { protocols: [...with product_ids, signed_url] }
 //   create { protocol, product_ids? }           -> { protocol }
 //   update { id, updates }                      -> { protocol }
+//     (image protocols: `photos` = up to 2 storage paths / legacy URLs; rows come back with
+//      `photos` + aligned `photo_urls` for previews. A photo or file the update stops using is
+//      deleted from the private bucket unless another protocol still references it.)
 //   delete { id }                               -> { success }
 //   toggle_active { id, active }                -> { protocol }
 //   set_assignments { protocol_id, product_ids } -> { product_ids }
@@ -17,6 +20,15 @@
 //   set_portal_password { password }            -> { password_version, updated_at }  (logs out all portal sessions)
 import { admin, errorJson, json, preflight, readJson, sessionTokenFrom } from "../_shared/http.ts";
 import { requireAdmin } from "../_shared/session.ts";
+import {
+  STORAGE_PATH_RE,
+  droppedStoragePaths,
+  photoRefs,
+  photoStoragePaths,
+  primaryFileColumns,
+  resolvePhotoUrls,
+  sanitizePhotos,
+} from "../_shared/protocolPhotos.ts";
 
 const BUCKET = "protocol-files";
 const PREVIEW_URL_SECONDS = 3600;
@@ -30,7 +42,7 @@ const ALLOWED_EXTENSIONS = new Set([
   "jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff", "heic", "heif", "avif", "jfif",
 ]);
 // Safe object path produced by create_upload_url (no traversal, no folders).
-const PATH_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
+const PATH_RE = STORAGE_PATH_RE;
 
 type Row = Record<string, unknown>;
 
@@ -94,6 +106,12 @@ function sanitizeProtocol(input: unknown, partial: boolean): [Row, string | null
       if (p !== null && p !== undefined && !isUuid(p)) throw new Error("Invalid product_id");
       out.product_id = p ?? null;
     }
+    if ("photos" in src) {
+      out.photos = sanitizePhotos(src.photos);
+      if (out.content_type === "image" && (out.photos as string[]).length === 0) {
+        throw new Error("Add at least one photo");
+      }
+    }
   } catch (e) {
     return [{}, e instanceof Error ? e.message : "Invalid protocol"];
   }
@@ -103,6 +121,12 @@ function sanitizeProtocol(input: unknown, partial: boolean): [Row, string | null
   if (out.content_type === "text") {
     out.file_path = null;
     out.file_url = null;
+  }
+  // Photos only belong to image protocols; photo 1 is mirrored into the legacy single-file columns.
+  if (out.content_type === "text" || out.content_type === "file") {
+    out.photos = [];
+  } else if (Array.isArray(out.photos)) {
+    Object.assign(out, primaryFileColumns(out.photos as string[]));
   }
   return [out, null];
 }
@@ -131,17 +155,51 @@ async function replaceAssignments(protocolId: string, productIds: string[]): Pro
   return null;
 }
 
+/** Adds `signed_url` (legacy single file) plus `photos` / `photo_urls` (aligned) for admin previews. */
 async function withSignedUrls(rows: Row[]): Promise<Row[]> {
-  const paths = rows.map((r) => r.file_path).filter((p): p is string => typeof p === "string" && !!p);
+  const paths = photoStoragePaths(rows);
   const map = new Map<string, string>();
   if (paths.length) {
     const { data } = await admin.storage.from(BUCKET).createSignedUrls(paths, PREVIEW_URL_SECONDS);
     for (const d of data ?? []) if (d.path && d.signedUrl) map.set(d.path, d.signedUrl);
   }
-  return rows.map((r) => ({
-    ...r,
-    signed_url: typeof r.file_path === "string" ? map.get(r.file_path) ?? null : null,
-  }));
+  return rows.map((r) => {
+    const photos = photoRefs(r);
+    return {
+      ...r,
+      photos,
+      photo_urls: resolvePhotoUrls(photos, map),
+      signed_url: typeof r.file_path === "string" ? map.get(r.file_path) ?? null : null,
+    };
+  });
+}
+
+const FILE_COLUMNS = "content_type, file_path, file_url, photos";
+
+/**
+ * Removes private objects that no remaining protocol references. Best effort: a storage failure is
+ * logged and never fails the save/delete that triggered it (the row change already succeeded).
+ */
+async function removeUnusedFiles(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  try {
+    const unused: string[] = [];
+    for (const path of paths) {
+      const { count, error } = await admin
+        .from("protocols")
+        .select("id", { count: "exact", head: true })
+        .or(`file_path.eq.${path},photos.cs.{${path}}`);
+      // Unknown usage: keep the file rather than risk deleting one that is still shown.
+      if (error) throw error;
+      if (!count) unused.push(path);
+    }
+    if (!unused.length) return;
+    const { error } = await admin.storage.from(BUCKET).remove(unused);
+    if (error) throw error;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : (err as { message?: string })?.message ?? "unknown";
+    console.error("protocol-admin: removing old protocol files failed:", msg);
+  }
 }
 
 async function loadOne(id: string): Promise<Row | null> {
@@ -204,9 +262,18 @@ Deno.serve(async (req) => {
         const [clean, err] = sanitizeProtocol(body.updates, true);
         if (err) return errorJson(err);
         if (!Object.keys(clean).length) return errorJson("Nothing to update");
-        const { data, error } = await admin.from("protocols").update(clean).eq("id", body.id).select("id").maybeSingle();
+        const { data: before } = await admin.from("protocols").select(FILE_COLUMNS).eq("id", body.id).maybeSingle();
+        const { data, error } = await admin
+          .from("protocols")
+          .update(clean)
+          .eq("id", body.id)
+          .select(FILE_COLUMNS)
+          .maybeSingle();
         if (error) throw error;
         if (!data) return errorJson("Protocol not found", 404);
+        // A photo swapped for another image (or removed / replaced file) is deleted from storage,
+        // unless another protocol still uses it.
+        if (before) await removeUnusedFiles(droppedStoragePaths(before, data));
         return json({ protocol: await loadOne(body.id) });
       }
 
@@ -226,18 +293,11 @@ Deno.serve(async (req) => {
 
       case "delete": {
         if (!isUuid(body.id)) return errorJson("Invalid id");
-        const { data: existing } = await admin.from("protocols").select("file_path").eq("id", body.id).maybeSingle();
+        const { data: existing } = await admin.from("protocols").select(FILE_COLUMNS).eq("id", body.id).maybeSingle();
         const { error } = await admin.from("protocols").delete().eq("id", body.id);
         if (error) throw error;
-        // Remove the private file if no other protocol uses it (best effort).
-        const path = existing?.file_path;
-        if (path) {
-          const { count } = await admin
-            .from("protocols")
-            .select("id", { count: "exact", head: true })
-            .eq("file_path", path);
-          if (!count) await admin.storage.from(BUCKET).remove([path]);
-        }
+        // Remove the private file(s) no other protocol uses (best effort).
+        if (existing) await removeUnusedFiles(photoStoragePaths([existing]));
         return json({ success: true });
       }
 

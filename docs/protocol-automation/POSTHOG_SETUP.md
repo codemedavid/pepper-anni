@@ -168,13 +168,14 @@ Liquid tags: the email builder breaks on double quotes.
 {% if p.storage != blank %}<p style="margin: 4px 0 0; font-size: 14px; color: #4E2A3C;"><strong>Storage:</strong> {{ p.storage }}</p>{% endif %}
 {% for n in p.notes %}<p style="margin: 4px 0 0; font-size: 14px; color: #4E2A3C;">&bull; {{ n }}</p>{% endfor %}
 {% endif %}
-{% if p.download_url != blank %}<p style="margin: 14px 0 0;"><a href="{{ p.download_url }}" style="display: inline-block; padding: 11px 22px; background-color: #A8285A; color: #FFFCFD; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 10px;">{{ p.download_label }}</a></p>{% elsif p.has_file %}<p style="margin: 12px 0 0; font-size: 13px; color: #925E7B;">This protocol is available in the protocol portal.</p>{% endif %}
+{% if p.download_url != blank %}{% for d in p.downloads %}<p style="margin: 14px 0 0;"><a href="{{ d.url }}" style="display: inline-block; padding: 11px 22px; background-color: #A8285A; color: #FFFCFD; font-size: 13px; font-weight: 600; text-decoration: none; border-radius: 10px;">{{ d.label }}</a></p>{% endfor %}{% elsif p.has_file %}<p style="margin: 12px 0 0; font-size: 13px; color: #925E7B;">This protocol is available in the protocol portal.</p>{% endif %}
 </td></tr></table>
 {% endfor %}
 ```
 
 Each `protocols[]` item has: `name, category, for_products, show_text, dosage, frequency, duration, storage,
-notes[], has_file, download_url, download_label`. This loop was also checked locally with escaping on.
+notes[], has_file, download_url, download_label, downloads[]` (`downloads` = `{url, label}` per link, e.g. both
+photos of a two-photo protocol; `download_url` is the first one). This loop was also checked locally with escaping on.
 
 **Last resort:** put `{{ event.properties.protocols_text }}` inside a `<pre style="white-space: pre-wrap; font-family: inherit;">`
 block. It is plain text, so escaping does no harm.

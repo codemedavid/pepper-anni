@@ -9,13 +9,6 @@ const categoryIcons: { [key: string]: React.ReactElement } = {
     'SHIPPING & DELIVERY': <Truck className="w-5 h-5" />,
 };
 
-const categoryColors: { [key: string]: string } = {
-    'PRODUCT & USAGE': 'text-black border-navy-900 bg-gold-50/50',
-    'ORDERING & PACKAGING': 'text-black border-navy-900 bg-gold-50/50',
-    'PAYMENT METHODS': 'text-black border-navy-900 bg-gold-50/50',
-    'SHIPPING & DELIVERY': 'text-black border-navy-900 bg-gold-50/50',
-};
-
 const FAQ: React.FC = () => {
     const { faqs, categories, loading } = useFAQs();
     const [openItems, setOpenItems] = useState<Set<string>>(new Set());

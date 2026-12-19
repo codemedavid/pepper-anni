@@ -213,6 +213,27 @@ describe('ProtocolGuide', () => {
       expect(img).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/protocol-files/ghk-protocol.png');
     });
 
+    it('shows both photos, in order, for a two-photo protocol', async () => {
+      const twoPhoto = {
+        ...allMockProtocols[1],
+        id: 'proto-aod5',
+        name: 'AOD 9604 5mg',
+        image_urls: ['https://signed/aod5-page1', 'https://signed/aod5-page2'],
+      };
+      mockCallEdge.mockImplementation((fn: string, body: { action: string }, opts?: { token?: string }) =>
+        body.action === 'list' && opts?.token
+          ? Promise.resolve({ protocols: [twoPhoto] })
+          : portalEdge(fn, body as { action: string }, opts));
+      localStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({ token: 'portal-token', expires_at: future() }));
+      render(<ProtocolGuide />);
+
+      await userEvent.click(await screen.findByRole('button', { name: /AOD 9604 5mg/ }));
+
+      expect(screen.getByAltText('AOD 9604 5mg protocol photo 1 of 2')).toHaveAttribute('src', 'https://signed/aod5-page1');
+      expect(screen.getByAltText('AOD 9604 5mg protocol photo 2 of 2')).toHaveAttribute('src', 'https://signed/aod5-page2');
+      expect(screen.getByText('Photo 2 of 2')).toBeInTheDocument();
+    });
+
     it('does NOT show text dosage fields for image protocol', async () => {
       await renderUnlocked();
 

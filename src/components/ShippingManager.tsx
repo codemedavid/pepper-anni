@@ -7,7 +7,7 @@ interface ShippingManagerProps {
 }
 
 const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack }) => {
-    const { locations, loading, error, updateLocation, addLocation, deleteLocation, refetch } = useShippingLocationsAdmin();
+    const { locations, loading, error, updateLocation, addLocation, deleteLocation } = useShippingLocationsAdmin();
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editFee, setEditFee] = useState<number>(0);
     const [editName, setEditName] = useState<string>('');
@@ -252,7 +252,7 @@ const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack }) => {
                                                 onClick={() => handleToggleActive(location)}
                                                 className={`p-2 rounded-lg transition-colors ${location.is_active
                                                     ? 'text-green-600 hover:bg-green-50'
-                                                    : 'text-gray-400 hover:bg-gray-100'
+                                                    : 'text-gray-600 hover:bg-gray-100'
                                                     }`}
                                                 title={location.is_active ? 'Disable' : 'Enable'}
                                             >

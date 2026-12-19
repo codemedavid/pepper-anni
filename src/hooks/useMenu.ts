@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Product, ProductVariation } from '../types';
 
+type PenPriceField = 'disposable_pen_price' | 'reusable_pen_price';
+
+// Pen prices are optional on insert: the admin form doesn't set them, and
+// leaving them out lets the database default (null) apply.
+type NewProductVariation = Omit<ProductVariation, 'id' | 'created_at' | PenPriceField> &
+  Partial<Pick<ProductVariation, PenPriceField>>;
+
 export function useMenu() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -197,7 +204,7 @@ export function useMenu() {
     }
   };
 
-  const addVariation = async (variation: Omit<ProductVariation, 'id' | 'created_at'>) => {
+  const addVariation = async (variation: NewProductVariation) => {
     try {
       const { data, error } = await supabase
         .from('product_variations')

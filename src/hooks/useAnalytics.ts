@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
+import { fetchFullOrderRows } from '../lib/business/businessApi';
 import type {
   RawOrder,
   RawOrderItem,
@@ -113,12 +114,8 @@ export function useAnalytics(): AnalyticsData {
       setError(null);
       try {
         const [ordersRes, productsRes, categoriesRes] = await Promise.all([
-          supabase
-            .from('orders')
-            .select(
-              'id,order_number,customer_name,customer_email,customer_phone,total_price,shipping_fee,discount_applied,payment_method_name,payment_status,order_status,shipping_location,contact_method,order_items,created_at'
-            )
-            .order('created_at', { ascending: true }),
+          // Admin-only edge function (orders are not readable with the public key); oldest first.
+          fetchFullOrderRows().then((data) => ({ data, error: null })),
           supabase
             .from('products')
             .select('id,name,category,stock_quantity,base_price'),

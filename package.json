@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.56.1",
+    "exceljs": "^4.4.0",
     "lucide-react": "^0.344.0",
     "posthog-js": "^1.364.1",
     "qrcode.react": "^4.2.0",

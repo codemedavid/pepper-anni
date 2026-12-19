@@ -10,6 +10,8 @@ export interface DonutChartProps {
   valueFormatter?: (n: number) => string;
   centerLabel?: string;
   centerValue?: string;
+  /** Always put the legend under the ring (for narrow cards). Default: beside it from `sm` up. */
+  stacked?: boolean;
 }
 
 const DEFAULT_PALETTE = [
@@ -31,13 +33,14 @@ export function DonutChart({
   valueFormatter = (n: number) => n.toLocaleString(),
   centerLabel,
   centerValue,
+  stacked = false,
 }: DonutChartProps) {
   const total = data.reduce((sum, d) => sum + (Number.isFinite(d.value) ? d.value : 0), 0);
 
   if (!data.length || total <= 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-400"
+        className="flex items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-600"
         style={{ height: size }}
         role="img"
         aria-label="Donut chart: no data"
@@ -71,7 +74,7 @@ export function DonutChart({
   });
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+    <div className={`flex flex-col items-center gap-5 ${stacked ? '' : 'sm:flex-row sm:items-center'}`}>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
           width="100%"
@@ -115,13 +118,13 @@ export function DonutChart({
               <span className="text-xl font-bold text-gray-900">{centerValue}</span>
             )}
             {centerLabel && (
-              <span className="mt-0.5 text-xs font-medium text-gray-500">{centerLabel}</span>
+              <span className="mt-0.5 text-xs font-medium text-gray-600">{centerLabel}</span>
             )}
           </div>
         )}
       </div>
 
-      <ul className="flex w-full flex-col gap-2 sm:max-w-[16rem]">
+      <ul className={`flex w-full flex-col gap-2 ${stacked ? '' : 'sm:max-w-[16rem]'}`}>
         {segments.map((s, i) => (
           <li key={`${s.label}-legend-${i}`} className="flex items-center gap-2 text-sm">
             <span
@@ -133,7 +136,7 @@ export function DonutChart({
               {s.label}
             </span>
             <span className="shrink-0 font-medium text-gray-900">{valueFormatter(s.value)}</span>
-            <span className="w-12 shrink-0 text-right text-xs text-gray-400">
+            <span className="w-12 shrink-0 text-right text-xs text-gray-600">
               {(s.fraction * 100).toFixed(1)}%
             </span>
           </li>

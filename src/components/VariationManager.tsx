@@ -139,8 +139,8 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                 <Package className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0" />
                 <span className="truncate">Manage Size Variations</span>
               </h2>
-              <p className="text-gray-300 mt-1 text-sm sm:text-base truncate">Product: {product.name}</p>
-              <p className="text-gray-400 text-xs sm:text-sm mt-2 bg-gray-800 px-3 py-1.5 rounded-lg inline-block">
+              <p className="text-gray-500 mt-1 text-sm sm:text-base truncate">Product: {product.name}</p>
+              <p className="text-gray-100 text-xs sm:text-sm mt-2 bg-gray-800 px-3 py-1.5 rounded-lg inline-block">
                 💡 <strong>These prices</strong> are what customers see!
               </p>
             </div>
@@ -159,16 +159,16 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
           <div className="mb-4 sm:mb-6">
             <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
               Current Sizes
-              <span className="text-xs sm:text-sm font-normal text-gray-500">
+              <span className="text-xs sm:text-sm font-normal text-gray-600">
                 ({product.variations?.length || 0} variations)
               </span>
             </h3>
 
             {!product.variations || product.variations.length === 0 ? (
               <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-6 sm:p-8 text-center">
-                <Package className="w-10 h-10 sm:w-12 sm:h-12 text-gray-400 mx-auto mb-3" />
+                <Package className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600 mx-auto mb-3" />
                 <p className="text-gray-600 font-medium text-sm sm:text-base">No size variations yet</p>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">Add your first size option below</p>
+                <p className="text-xs sm:text-sm text-gray-600 mt-1">Add your first size option below</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -188,7 +188,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                               type="text"
                               value={editingVariation.name}
                               onChange={(e) => setEditingVariation({ ...editingVariation, name: e.target.value })}
-                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                             />
                           </div>
 
@@ -201,7 +201,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                               step="0.1"
                               value={editingVariation.quantity_mg}
                               onChange={(e) => setEditingVariation({ ...editingVariation, quantity_mg: parseFloat(e.target.value) || 0 })}
-                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                             />
                           </div>
 
@@ -214,7 +214,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                               step="0.01"
                               value={editingVariation.price}
                               onChange={(e) => setEditingVariation({ ...editingVariation, price: parseFloat(e.target.value) || 0 })}
-                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                             />
                           </div>
 
@@ -226,7 +226,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                               type="number"
                               value={editingVariation.stock_quantity}
                               onChange={(e) => setEditingVariation({ ...editingVariation, stock_quantity: parseInt(e.target.value) || 0 })}
-                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                             />
                           </div>
 
@@ -239,7 +239,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                               step="0.01"
                               value={editingVariation.discount_price || ''}
                               onChange={(e) => setEditingVariation({ ...editingVariation, discount_price: parseFloat(e.target.value) || null })}
-                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                              className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                               placeholder="Leave empty for no discount"
                             />
                           </div>
@@ -286,19 +286,19 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                           {/* Mobile: Stack layout, Desktop: Grid layout */}
                           <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                             <div>
-                              <div className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Size Name</div>
+                              <div className="text-[10px] sm:text-xs text-gray-600 mb-0.5 sm:mb-1">Size Name</div>
                               <div className="font-bold text-gray-900 text-sm sm:text-base">{variation.name}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Quantity</div>
+                              <div className="text-[10px] sm:text-xs text-gray-600 mb-0.5 sm:mb-1">Quantity</div>
                               <div className="font-semibold text-gray-700 text-sm sm:text-base">{variation.quantity_mg}mg</div>
                             </div>
                             <div>
-                              <div className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Price</div>
+                              <div className="text-[10px] sm:text-xs text-gray-600 mb-0.5 sm:mb-1">Price</div>
                               <div className="font-semibold text-gray-900 text-sm sm:text-base">₱{variation.price.toLocaleString()}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] sm:text-xs text-gray-500 mb-0.5 sm:mb-1">Stock</div>
+                              <div className="text-[10px] sm:text-xs text-gray-600 mb-0.5 sm:mb-1">Stock</div>
                               <div className="font-semibold text-gray-700 text-sm sm:text-base">{variation.stock_quantity} units</div>
                             </div>
                           </div>
@@ -357,7 +357,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                       value={newVariation.name}
                       onChange={(e) => setNewVariation({ ...newVariation, name: e.target.value })}
                       placeholder="e.g., 5mg, 10mg, 20mg"
-                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                     />
                   </div>
 
@@ -370,7 +370,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                       step="0.1"
                       value={newVariation.quantity_mg}
                       onChange={(e) => setNewVariation({ ...newVariation, quantity_mg: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                     />
                   </div>
 
@@ -383,7 +383,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                       step="0.01"
                       value={newVariation.price}
                       onChange={(e) => setNewVariation({ ...newVariation, price: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                     />
                   </div>
 
@@ -395,7 +395,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                       type="number"
                       value={newVariation.stock_quantity}
                       onChange={(e) => setNewVariation({ ...newVariation, stock_quantity: parseInt(e.target.value) || 0 })}
-                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                     />
                   </div>
 
@@ -408,7 +408,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                       step="0.01"
                       value={newVariation.discount_price || ''}
                       onChange={(e) => setNewVariation({ ...newVariation, discount_price: parseFloat(e.target.value) || null })}
-                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="Leave empty for no discount"
                     />
                   </div>

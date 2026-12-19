@@ -8,9 +8,10 @@
 //   { action: 'list' }             -> { protocols, expires_at }    (portal or admin token; 401 when invalid/expired)
 //
 // File/image protocols stored in the private `protocol-files` bucket are returned with a 1-hour signed URL
-// in `file_url`. Passwords are never logged.
+// in `file_url`; image protocols also return all their photos (max 2) in `image_urls`. Passwords are never logged.
 import { admin, errorJson, json, preflight, readJson, sessionTokenFrom } from "../_shared/http.ts";
 import { signToken, verifyToken } from "../_shared/session.ts";
+import { photoRefs, photoStoragePaths, resolvePhotoUrls } from "../_shared/protocolPhotos.ts";
 
 const BUCKET = "protocol-files";
 const SIGNED_URL_SECONDS = 3600;
@@ -33,7 +34,7 @@ async function failureDelay(req: Request): Promise<void> {
 }
 
 const PUBLIC_COLUMNS =
-  "id, name, category, dosage, frequency, duration, notes, storage, sort_order, active, content_type, file_url, file_path, version, created_at, updated_at";
+  "id, name, category, dosage, frequency, duration, notes, storage, sort_order, active, content_type, file_url, file_path, photos, version, created_at, updated_at";
 
 Deno.serve(async (req) => {
   const pre = preflight(req);
@@ -86,23 +87,30 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const rows = data ?? [];
 
-      const paths = rows.map((r) => r.file_path).filter((p): p is string => typeof p === "string" && !!p);
+      const paths = photoStoragePaths(rows);
       const signed = new Map<string, string>();
       if (paths.length) {
         const { data: urls } = await admin.storage.from(BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS);
         for (const u of urls ?? []) if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
       }
 
-      const protocols = rows.map(({ file_path, file_url, ...rest }) => ({
-        ...rest,
-        // Private file -> signed URL. Legacy externally hosted file (no file_path) -> stored URL.
-        // A legacy *public Supabase* URL no longer works once the bucket is private, so never return it.
-        file_url: file_path
-          ? signed.get(file_path) ?? null
-          : typeof file_url === "string" && !file_url.includes("/storage/v1/object/public/")
-          ? file_url
-          : null,
-      }));
+      // Raw storage paths (`file_path`, `photos`) never leave the server.
+      const protocols = rows.map(({ file_path, file_url, photos, ...rest }) => {
+        const imageUrls = resolvePhotoUrls(photoRefs({ ...rest, file_path, file_url, photos }), signed)
+          .filter((u): u is string => !!u);
+        return {
+          ...rest,
+          // Private file -> signed URL. Legacy externally hosted file (no file_path) -> stored URL.
+          // A legacy *public Supabase* URL no longer works once the bucket is private, so never return it.
+          file_url: file_path
+            ? signed.get(file_path) ?? null
+            : typeof file_url === "string" && !file_url.includes("/storage/v1/object/public/")
+            ? file_url
+            : null,
+          // Image protocols: every photo (max 2), in order, as display URLs.
+          image_urls: imageUrls,
+        };
+      });
 
       return json({ protocols, expires_at: new Date(session.exp * 1000).toISOString() });
     }

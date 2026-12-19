@@ -190,8 +190,11 @@ describe('ProtocolManager', () => {
       expect(imageTypeButton).toBeDefined();
       await userEvent.click(imageTypeButton!);
 
-      expect(screen.getByText('Click to upload an image')).toBeInTheDocument();
-      expect(screen.getByText('JPG, PNG, WebP, GIF, etc.')).toBeInTheDocument();
+      // Two photo slots: photo 1 required, photo 2 optional
+      expect(screen.getByText('Click to upload photo 1')).toBeInTheDocument();
+      expect(screen.getByText('Click to upload photo 2')).toBeInTheDocument();
+      expect(screen.getByText('(required)')).toBeInTheDocument();
+      expect(screen.getByText('(optional)')).toBeInTheDocument();
     });
 
     it('hides text fields when switching to file content type', async () => {
@@ -324,7 +327,7 @@ describe('ProtocolManager', () => {
 
       await userEvent.click(screen.getByText('Save Protocol'));
 
-      expect(alertSpy).toHaveBeenCalledWith('Please upload a image');
+      expect(alertSpy).toHaveBeenCalledWith('Please upload photo 1');
       expect(mockAddProtocol).not.toHaveBeenCalled();
 
       alertSpy.mockRestore();
@@ -352,10 +355,9 @@ describe('ProtocolManager', () => {
       await userEvent.click(editButtons[1]); // Edit GHK-Cu Protocol (image)
 
       expect(screen.getByDisplayValue('GHK-Cu Protocol')).toBeInTheDocument();
-      // Should show image preview since file_url exists
-      const imgs = screen.getAllByAltText('Protocol preview');
-      expect(imgs.length).toBeGreaterThanOrEqual(1);
-      expect(imgs[0]).toHaveAttribute('src', mockImageProtocol.file_url);
+      // Legacy single image shows up as photo 1; photo 2 is still empty
+      expect(screen.getByAltText('Photo 1 preview')).toHaveAttribute('src', mockImageProtocol.file_url);
+      expect(screen.getByText('Click to upload photo 2')).toBeInTheDocument();
     });
 
     it('populates form with file content type when editing a file protocol', async () => {
@@ -397,6 +399,66 @@ describe('ProtocolManager', () => {
       expect(mockAddProtocol).toHaveBeenCalledWith(expect.objectContaining({
         content_type: 'file', file_path: '123-abc.pdf', file_url: null,
       }));
+    });
+
+    it('uploads two photos for an image protocol and saves them in order', async () => {
+      let n = 0;
+      mockProtocolAdmin.mockImplementation((action: string) =>
+        action === 'create_upload_url'
+          ? Promise.resolve({ path: `photo-${++n}.jpg`, token: `t${n}` })
+          : Promise.reject(new Error('unexpected ' + action)));
+
+      render(<ProtocolManager onBack={mockOnBack} />);
+
+      await userEvent.click(screen.getByText('Add Protocol'));
+      await userEvent.type(screen.getByPlaceholderText('e.g., Tirzepatide'), 'AOD 9604 5mg');
+      await userEvent.type(screen.getByPlaceholderText('e.g., Weight Management'), 'Weight Management');
+      const imageTypeButton = screen.getAllByText('Image').find(el => el.closest('button')?.className.includes('border-2'));
+      await userEvent.click(imageTypeButton!);
+
+      const page1 = new File(['p1'], 'aod5-page1.jpg', { type: 'image/jpeg' });
+      const page2 = new File(['p2'], 'aod5-page2.jpg', { type: 'image/jpeg' });
+      await userEvent.upload(screen.getByLabelText('Upload photo 1'), page1);
+      await userEvent.upload(screen.getByLabelText('Upload photo 2'), page2);
+
+      await userEvent.click(screen.getByText('Save Protocol'));
+
+      await waitFor(() => expect(mockAddProtocol).toHaveBeenCalled());
+      expect(mockUploadToSignedUrl).toHaveBeenNthCalledWith(1, 'photo-1.jpg', 't1', page1, { contentType: 'image/jpeg' });
+      expect(mockUploadToSignedUrl).toHaveBeenNthCalledWith(2, 'photo-2.jpg', 't2', page2, { contentType: 'image/jpeg' });
+      expect(mockAddProtocol).toHaveBeenCalledWith(expect.objectContaining({
+        content_type: 'image', photos: ['photo-1.jpg', 'photo-2.jpg'],
+      }));
+    });
+
+    it('keeps saved photos and only uploads a newly added photo 2 when editing', async () => {
+      render(<ProtocolManager onBack={mockOnBack} />);
+
+      await userEvent.click(screen.getAllByTitle('Edit')[1]); // GHK-Cu (legacy single image)
+      const page2 = new File(['p2'], 'ghk-page2.jpg', { type: 'image/jpeg' });
+      await userEvent.upload(screen.getByLabelText('Upload photo 2'), page2);
+      mockProtocolAdmin.mockResolvedValueOnce({ path: 'ghk-2.jpg', token: 'tok' });
+
+      await userEvent.click(screen.getByText('Save Protocol'));
+
+      await waitFor(() => expect(mockUpdateProtocol).toHaveBeenCalled());
+      expect(mockUploadToSignedUrl).toHaveBeenCalledTimes(1);
+      expect(mockUpdateProtocol).toHaveBeenCalledWith(mockImageProtocol.id, expect.objectContaining({
+        photos: [mockImageProtocol.file_url, 'ghk-2.jpg'],
+      }));
+    });
+
+    it('lets the admin remove photo 2', async () => {
+      render(<ProtocolManager onBack={mockOnBack} />);
+
+      await userEvent.click(screen.getByText('Add Protocol'));
+      const imageTypeButton = screen.getAllByText('Image').find(el => el.closest('button')?.className.includes('border-2'));
+      await userEvent.click(imageTypeButton!);
+      await userEvent.upload(screen.getByLabelText('Upload photo 2'), new File(['p2'], 'p2.jpg', { type: 'image/jpeg' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Remove photo 2' }));
+
+      expect(screen.getByText('Click to upload photo 2')).toBeInTheDocument();
     });
 
     it('assigns products to a new protocol', async () => {

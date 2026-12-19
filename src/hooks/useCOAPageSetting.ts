@@ -11,7 +11,7 @@ export const useCOAPageSetting = () => {
     // Subscribe to changes in site_settings
     const channel = supabase
       .channel('coa-page-setting-changes')
-      .on(
+      .on<{ value: string | boolean }>(
         'postgres_changes',
         {
           event: '*',
@@ -20,7 +20,8 @@ export const useCOAPageSetting = () => {
           filter: `id=eq.coa_page_enabled`
         },
         (payload) => {
-          const value = payload.new?.value;
+          // payload.new is {} on DELETE events, so check before reading.
+          const value = payload.new && 'value' in payload.new ? payload.new.value : undefined;
           setCoaPageEnabled(value === 'true' || value === true);
         }
       )

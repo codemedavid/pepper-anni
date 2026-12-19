@@ -29,7 +29,7 @@ import { useMenu } from './hooks/useMenu';
 
 function MainApp() {
     const cart = useCart();
-    const { menuItems, refreshProducts } = useMenu();
+    const { menuItems } = useMenu();
     const [currentView, setCurrentView] = useState<'menu' | 'cart' | 'checkout'>('menu');
     const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
@@ -125,12 +125,18 @@ function PostHogPageviewTracker() {
     return null;
 }
 
+/** Decorative falling petals on the storefront only: in the admin they drift over text and data. */
+function StorefrontPetals() {
+    const { pathname } = useLocation();
+    return pathname.startsWith('/admin') ? null : <SnowCanvas />;
+}
+
 function App() {
     //   const { coaPageEnabled } = useCOAPageSetting();
 
     return (
         <Router>
-            <SnowCanvas />
+            <StorefrontPetals />
             <PostHogPageviewTracker />
             <Suspense fallback={<LoadingSpinner />}>
                 <Routes>

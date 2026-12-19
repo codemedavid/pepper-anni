@@ -174,7 +174,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
                                     placeholder="lbc-express"
                                     disabled={currentView === 'edit'}
                                 />
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-gray-600 mt-1">
                                     {currentView === 'edit' ? 'Code cannot be changed after creation' : 'Unique identifier (auto-generated from name)'}
                                 </p>
                             </div>
@@ -191,7 +191,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
                                     className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors text-gray-900"
                                     placeholder="https://tracking.example.com/?tracking_no={tracking}"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-gray-600 mt-1">
                                     Use {'{tracking}'} as placeholder for the tracking number. Leave empty if no tracking URL.
                                 </p>
                             </div>
@@ -205,7 +205,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
                                     className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors text-gray-900"
                                     placeholder="0"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">Lower numbers appear first in the dropdown</p>
+                                <p className="text-xs text-gray-600 mt-1">Lower numbers appear first in the dropdown</p>
                             </div>
 
                             <div className="flex items-center">
@@ -265,8 +265,8 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
 
                         {couriers.length === 0 ? (
                             <div className="text-center py-8">
-                                <Truck className="h-10 w-10 sm:h-12 sm:w-12 text-gray-400 mx-auto mb-4" />
-                                <p className="text-sm sm:text-base text-gray-500 mb-4">No couriers found</p>
+                                <Truck className="h-10 w-10 sm:h-12 sm:w-12 text-gray-600 mx-auto mb-4" />
+                                <p className="text-sm sm:text-base text-gray-600 mb-4">No couriers found</p>
                                 <button
                                     onClick={handleAddCourier}
                                     className="bg-emerald-600 hover:bg-emerald-600/90 text-white px-4 py-2 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-sm sm:text-base"
@@ -287,9 +287,9 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <h3 className="font-bold text-sm sm:text-base text-gray-900 mb-1">{courier.name}</h3>
-                                                <p className="text-xs sm:text-sm text-gray-500">Code: {courier.code}</p>
+                                                <p className="text-xs sm:text-sm text-gray-600">Code: {courier.code}</p>
                                                 {courier.tracking_url_template && (
-                                                    <p className="text-xs text-gray-400 truncate">Has tracking URL</p>
+                                                    <p className="text-xs text-gray-600 truncate">Has tracking URL</p>
                                                 )}
                                             </div>
                                         </div>

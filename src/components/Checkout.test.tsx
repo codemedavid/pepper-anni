@@ -45,7 +45,7 @@ vi.mock('../hooks/useImageUpload', () => ({
 
 // Mock supabase - use lazy arrows to avoid hoisting
 const mockPromoSingle = vi.fn();
-const mockInsertSingle = vi.fn();
+const mockInsert = vi.fn();
 const mockUpdateEq = vi.fn().mockResolvedValue({ error: null });
 
 vi.mock('../lib/supabase', () => ({
@@ -58,11 +58,8 @@ vi.mock('../lib/supabase', () => ({
           }),
         }),
       }),
-      insert: () => ({
-        select: () => ({
-          single: (...args: unknown[]) => mockInsertSingle(...args),
-        }),
-      }),
+      // Checkout inserts without reading the row back (orders are insert-only for the public key).
+      insert: (...args: unknown[]) => mockInsert(...args),
       update: () => ({
         eq: (...args: unknown[]) => mockUpdateEq(...args),
       }),
@@ -133,10 +130,7 @@ describe('Checkout', () => {
     // Suppress window.scrollTo not implemented in jsdom
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     mockPromoSingle.mockResolvedValue({ data: null, error: { message: 'not found' } });
-    mockInsertSingle.mockResolvedValue({
-      data: { id: 'order-1', order_number: 'TBS-0001' },
-      error: null,
-    });
+    mockInsert.mockResolvedValue({ data: null, error: null });
   });
 
   // --- Initial Rendering ---

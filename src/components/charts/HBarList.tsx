@@ -23,7 +23,7 @@ export function HBarList({
 }: HBarListProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="flex items-center justify-center rounded-xl bg-gray-50 py-8 text-sm text-gray-400">
+      <div className="flex items-center justify-center rounded-xl bg-gray-50 py-8 text-sm text-gray-600">
         {emptyMessage}
       </div>
     );
@@ -47,7 +47,7 @@ export function HBarList({
                   {item.label}
                 </span>
                 {item.sublabel && (
-                  <span className="block truncate text-xs text-gray-400">{item.sublabel}</span>
+                  <span className="block truncate text-xs text-gray-600">{item.sublabel}</span>
                 )}
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-gray-900">

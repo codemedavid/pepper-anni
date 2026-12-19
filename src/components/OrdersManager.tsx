@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Package, CheckCircle, XCircle, Clock, Truck, AlertCircle, Search, RefreshCw, Eye, MessageCircle, Image as ImageIcon } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { confirmOrder, errorText, fetchFullOrderRows, saveTracking, setOrderStatus } from '../lib/business/businessApi';
 import { useMenu } from '../hooks/useMenu';
 import { useCouriers } from '../hooks/useCouriers';
 import posthog from '../lib/posthog';
@@ -70,13 +70,9 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
   const loadOrders = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setOrders(data || []);
+      // Admin-only edge function (orders are not readable with the public key).
+      const rows = (await fetchFullOrderRows()) as unknown as Order[];
+      setOrders([...rows].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
     } catch (error) {
       console.error('Error loading orders:', error);
       alert('Failed to load orders. Please try again.');
@@ -99,102 +95,9 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
     try {
       setIsProcessing(true);
 
-      // First, check if all items are still in stock
-      for (const item of order.order_items) {
-        if (item.variation_id) {
-          // Check variation stock
-          const { data: variation, error: varError } = await supabase
-            .from('product_variations')
-            .select('stock_quantity')
-            .eq('id', item.variation_id)
-            .single();
-
-          if (varError) {
-            if (varError.code === 'PGRST116') {
-              throw new Error(`Variation "${item.variation_name}" not found. It may have been deleted.`);
-            }
-            throw varError;
-          }
-
-          if (!variation || variation.stock_quantity < item.quantity) {
-            alert(`Insufficient stock for ${item.product_name} ${item.variation_name || ''}. Available: ${variation?.stock_quantity || 0}, Required: ${item.quantity}`);
-            return;
-          }
-        } else {
-          // Check product stock
-          const { data: product, error: prodError } = await supabase
-            .from('products')
-            .select('stock_quantity')
-            .eq('id', item.product_id)
-            .single();
-
-          if (prodError) {
-            if (prodError.code === 'PGRST116') {
-              throw new Error(`Product "${item.product_name}" not found. It may have been deleted.`);
-            }
-            throw prodError;
-          }
-          if (!product || product.stock_quantity < item.quantity) {
-            alert(`Insufficient stock for ${item.product_name}. Available: ${product?.stock_quantity || 0}, Required: ${item.quantity}`);
-            return;
-          }
-        }
-      }
-
-      // Deduct stock for each item
-      for (const item of order.order_items) {
-        if (item.variation_id) {
-          // Deduct from variation - get current stock and update
-          const { data: variation, error: varError } = await supabase
-            .from('product_variations')
-            .select('stock_quantity')
-            .eq('id', item.variation_id)
-            .single();
-
-          if (varError) throw varError;
-
-          if (variation) {
-            const newStock = Math.max(0, variation.stock_quantity - item.quantity);
-            const { error: updateError } = await supabase
-              .from('product_variations')
-              .update({ stock_quantity: newStock })
-              .eq('id', item.variation_id);
-
-            if (updateError) throw updateError;
-          }
-        } else {
-          // Deduct from product - get current stock and update
-          const { data: product, error: prodError } = await supabase
-            .from('products')
-            .select('stock_quantity')
-            .eq('id', item.product_id)
-            .single();
-
-          if (prodError) throw prodError;
-
-          if (product) {
-            const newStock = Math.max(0, product.stock_quantity - item.quantity);
-            const { error: updateError } = await supabase
-              .from('products')
-              .update({ stock_quantity: newStock })
-              .eq('id', item.product_id);
-
-            if (updateError) throw updateError;
-          }
-        }
-      }
-
-      // Update order status
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update({
-          order_status: 'confirmed',
-          payment_status: 'paid',
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', order.id);
-
-      if (updateError) throw updateError;
+      // Atomic on the server: locks the stock rows, refuses if any item is short, deducts and marks
+      // the order confirmed + paid in one transaction (same RPC the Telegram bot uses).
+      await confirmOrder(order.id);
 
       // Refresh orders and products
       await loadOrders();
@@ -226,9 +129,9 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
 
       alert(`Order confirmed! Stock has been deducted from inventory.`);
       setSelectedOrder(null);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error confirming order:', error);
-      const errorMessage = error instanceof Error ? error.message : error?.message || 'Unknown error';
+      const errorMessage = errorText(error);
       alert(`Failed to confirm order: ${errorMessage}`);
     } finally {
       setIsProcessing(false);
@@ -240,42 +143,13 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
       setIsProcessing(true);
       const order = orders.find(o => o.id === orderId);
 
-      // Restock inventory when cancelling a confirmed/processing order (stock was
-      // already deducted at confirm). Mirrors the Telegram bot's tg_cancel_order so
-      // both channels behave identically. A 'new' -> cancelled order never restocks.
-      if (newStatus === 'cancelled' && order && (order.order_status === 'confirmed' || order.order_status === 'processing')) {
-        for (const item of order.order_items) {
-          if (item.variation_id) {
-            const { data: variation } = await supabase
-              .from('product_variations').select('stock_quantity').eq('id', item.variation_id).single();
-            if (variation) {
-              await supabase.from('product_variations')
-                .update({ stock_quantity: variation.stock_quantity + item.quantity })
-                .eq('id', item.variation_id);
-            }
-          } else {
-            const { data: product } = await supabase
-              .from('products').select('stock_quantity').eq('id', item.product_id).single();
-            if (product) {
-              await supabase.from('products')
-                .update({ stock_quantity: product.stock_quantity + item.quantity })
-                .eq('id', item.product_id);
-            }
-          }
-        }
+      // Server handles stock atomically: confirming a new order deducts it, cancelling a
+      // confirmed/processing order restocks it (same RPCs as the Telegram bot).
+      await setOrderStatus(orderId, newStatus);
+      if (newStatus === 'cancelled' || newStatus === 'confirmed') {
         await refreshProducts();
         window.dispatchEvent(new CustomEvent('orderConfirmed'));
       }
-
-      const { error } = await supabase
-        .from('orders')
-        .update({
-          order_status: newStatus,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', orderId);
-
-      if (error) throw error;
 
       const eventMap: Record<string, string> = {
         processing: 'tbs_order_processing',
@@ -313,7 +187,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
       }
     } catch (error) {
       console.error('Error updating order status:', error);
-      alert('Failed to update order status. Please try again.');
+      alert(`Failed to update order status: ${errorText(error)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -322,17 +196,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
   const handleSaveTracking = async (orderId: string, trackingNumber: string, shippingProvider: string, shippingNote: string) => {
     try {
       setIsProcessing(true);
-      const { error } = await supabase
-        .from('orders')
-        .update({
-          tracking_number: trackingNumber || null,
-          shipping_provider: shippingProvider || 'jnt',
-          shipping_note: shippingNote || null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', orderId);
-
-      if (error) throw error;
+      await saveTracking(orderId, { trackingNumber, shippingProvider, shippingNote });
 
       // Update local state
       const updatedOrders = orders.map(o =>
@@ -538,7 +402,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
         <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-3 md:p-4 lg:p-6 mb-4 md:mb-6 border border-navy-700/30">
           <div className="flex flex-col md:flex-row gap-3 md:gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 md:w-5 md:h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 w-4 h-4 md:w-5 md:h-5" />
               <input
                 type="text"
                 placeholder="Search by customer name, email, phone, or order ID..."
@@ -554,9 +418,9 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
         <div className="space-y-3 md:space-y-4">
           {filteredOrders.length === 0 ? (
             <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-8 md:p-12 text-center border border-navy-700/30">
-              <Package className="w-12 h-12 md:w-16 md:h-16 text-gray-400 mx-auto mb-4" />
+              <Package className="w-12 h-12 md:w-16 md:h-16 text-gray-600 mx-auto mb-4" />
               <p className="text-gray-600 font-medium text-base md:text-lg">No orders found</p>
-              <p className="text-gray-500 text-sm mt-2">Try adjusting your filters</p>
+              <p className="text-gray-600 text-sm mt-2">Try adjusting your filters</p>
             </div>
           ) : (
             filteredOrders.map((order) => (
@@ -611,26 +475,26 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onView, getStatusColor, ge
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4 text-xs md:text-sm">
             <div className="min-w-0">
-              <span className="text-gray-500 text-[10px] md:text-xs">Customer</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Customer</span>
               <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
-              <p className="text-[10px] md:text-xs text-gray-500 truncate">{order.customer_email}</p>
+              <p className="text-[10px] md:text-xs text-gray-600 truncate">{order.customer_email}</p>
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Items</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Items</span>
               <p className="font-semibold text-gray-900">{totalItems} item(s)</p>
-              <p className="text-[10px] md:text-xs text-gray-500">{order.order_items.length} product(s)</p>
+              <p className="text-[10px] md:text-xs text-gray-600">{order.order_items.length} product(s)</p>
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Total</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Total</span>
               <p className="font-semibold text-gold-600">₱{finalTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
               {order.shipping_fee && order.shipping_fee > 0 && (
-                <p className="text-[10px] md:text-xs text-gray-500">+ ₱{order.shipping_fee} shipping</p>
+                <p className="text-[10px] md:text-xs text-gray-600">+ ₱{order.shipping_fee} shipping</p>
               )}
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Date</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Date</span>
               <p className="font-semibold text-gray-900">{new Date(order.created_at).toLocaleDateString()}</p>
-              <p className="text-[10px] md:text-xs text-gray-500">{new Date(order.created_at).toLocaleTimeString()}</p>
+              <p className="text-[10px] md:text-xs text-gray-600">{new Date(order.created_at).toLocaleTimeString()}</p>
             </div>
           </div>
         </div>
@@ -870,7 +734,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                     <p className="font-semibold text-gray-900 text-xs md:text-sm">
                       {item.product_name} {item.variation_name ? `- ${item.variation_name}` : ''}
                     </p>
-                    <p className="text-[10px] md:text-xs text-gray-500">
+                    <p className="text-[10px] md:text-xs text-gray-600">
                       Quantity: {item.quantity} × ₱{item.price.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                     </p>
                   </div>
@@ -899,7 +763,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                     e.currentTarget.parentElement!.innerHTML = `
                       <div class="text-red-600 p-3 md:p-4 text-center text-xs md:text-sm">
                         <p>⚠️ Payment proof image failed to load</p>
-                        <p class="text-[10px] md:text-xs text-gray-500 mt-2">URL: ${order.payment_proof_url}</p>
+                        <p class="text-[10px] md:text-xs text-gray-600 mt-2">URL: ${order.payment_proof_url}</p>
                       </div>
                     `;
                   }}

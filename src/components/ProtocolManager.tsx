@@ -4,6 +4,8 @@ import { useProtocols, Protocol, protocolAdmin } from '../hooks/useProtocols';
 import { useMenu } from '../hooks/useMenu';
 import { supabase } from '../lib/supabase';
 import ProtocolSettings from './ProtocolSettings';
+import ProtocolPhotoSlots from './ProtocolPhotoSlots';
+import { buildPhotoList, createPhotoSlots, hasPhoto, type PhotoSlot } from '../lib/protocolPhotos';
 
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 
@@ -72,6 +74,8 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
     const [notesText, setNotesText] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [filePreview, setFilePreview] = useState<string | null>(null);
+    // Image protocols: photo 1 (required) + photo 2 (optional).
+    const [photoSlots, setPhotoSlots] = useState<PhotoSlot[]>(() => createPhotoSlots());
 
     const handleEdit = (protocol: Protocol) => {
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -95,6 +99,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
         setNotesText(protocol.notes.join('\n'));
         setFilePreview(protocol.signed_url || protocol.file_url || null);
         setSelectedFile(null);
+        setPhotoSlots(protocol.content_type === 'image' ? createPhotoSlots(protocol) : createPhotoSlots());
         setIsAdding(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -109,6 +114,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
         setNotesText('');
         setSelectedFile(null);
         setFilePreview(null);
+        setPhotoSlots(createPhotoSlots());
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -122,6 +128,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
         setNotesText('');
         setSelectedFile(null);
         setFilePreview(null);
+        setPhotoSlots(createPhotoSlots());
     };
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,14 +138,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
         if (!file) return;
 
         setSelectedFile(file);
-
-        if (formData.content_type === 'image' && file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = (ev) => setFilePreview(ev.target?.result as string);
-            reader.readAsDataURL(file);
-        } else {
-            setFilePreview(null);
-        }
+        setFilePreview(null);
     };
 
     const handleSave = async () => {
@@ -152,21 +152,29 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
             return;
         }
 
-        if ((formData.content_type === 'file' || formData.content_type === 'image') && !selectedFile && !formData.file_url && !formData.file_path) {
-            alert(`Please upload a ${formData.content_type === 'file' ? 'file' : 'image'}`);
+        if (formData.content_type === 'file' && !selectedFile && !formData.file_url && !formData.file_path) {
+            alert('Please upload a file');
+            return;
+        }
+
+        if (formData.content_type === 'image' && !hasPhoto(photoSlots[0])) {
+            alert('Please upload photo 1');
             return;
         }
 
         setIsProcessing(true);
         const notes = notesText.split('\n').filter(note => note.trim() !== '');
-        const dataToSave = { ...formData, notes };
+        const dataToSave: Partial<Protocol> & typeof formData = { ...formData, notes };
 
         try {
-            // Upload file if selected
-            if (selectedFile && (formData.content_type === 'file' || formData.content_type === 'image')) {
-                // Private bucket: store the object path; the server signs short-lived URLs on read.
+            // Private bucket: store object paths; the server signs short-lived URLs on read.
+            if (selectedFile && formData.content_type === 'file') {
                 dataToSave.file_path = await uploadImage(selectedFile);
                 dataToSave.file_url = null;
+            }
+            if (formData.content_type === 'image') {
+                // The server mirrors photo 1 into file_path / file_url.
+                dataToSave.photos = await buildPhotoList(photoSlots, uploadImage);
             }
 
             if (isAdding) {
@@ -236,7 +244,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={onBack}
-                                className="text-gray-500 hover:text-gray-900 transition-colors"
+                                className="text-gray-600 hover:text-gray-900 transition-colors"
                             >
                                 <ArrowLeft className="w-5 h-5" />
                             </button>
@@ -430,7 +438,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                         <div className="flex flex-col items-center gap-2">
                                             <FileText className="w-10 h-10 text-blue-500" />
                                             <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
-                                            <p className="text-xs text-gray-500">{(selectedFile.size / 1024).toFixed(1)} KB</p>
+                                            <p className="text-xs text-gray-600">{(selectedFile.size / 1024).toFixed(1)} KB</p>
                                             <p className="text-xs text-green-600">Click to change file</p>
                                         </div>
                                     ) : (formData.file_url || formData.file_path) ? (
@@ -440,13 +448,13 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                             <a href={filePreview || formData.file_url || '#'} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 underline" onClick={(e) => e.stopPropagation()}>
                                                 View current file
                                             </a>
-                                            <p className="text-xs text-gray-500 mt-1">Click to upload a new file</p>
+                                            <p className="text-xs text-gray-600 mt-1">Click to upload a new file</p>
                                         </div>
                                     ) : (
                                         <div className="flex flex-col items-center gap-2">
-                                            <Upload className="w-10 h-10 text-gray-400" />
+                                            <Upload className="w-10 h-10 text-gray-600" />
                                             <p className="text-sm text-gray-600">Click to upload a file</p>
-                                            <p className="text-xs text-gray-400">PDF, DOC, DOCX, TXT, XLS, XLSX</p>
+                                            <p className="text-xs text-gray-600">PDF, DOC, DOCX, TXT, XLS, XLSX</p>
                                         </div>
                                     )}
                                 </div>
@@ -455,7 +463,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                         <div className="w-full bg-gray-200 rounded-full h-2">
                                             <div className="bg-gray-900 h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
                                         </div>
-                                        <p className="text-xs text-gray-500 mt-1 text-center">Uploading... {uploadProgress}%</p>
+                                        <p className="text-xs text-gray-600 mt-1 text-center">Uploading... {uploadProgress}%</p>
                                     </div>
                                 )}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -475,41 +483,17 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                         {/* Image Upload */}
                         {formData.content_type === 'image' && (
                             <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Upload Image</label>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleFileSelect}
-                                    className="hidden"
-                                />
-                                <div
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-gray-400 hover:bg-gray-50 transition-all"
-                                >
-                                    {filePreview || ((formData.file_url || formData.file_path) && !selectedFile) ? (
-                                        <div className="flex flex-col items-center gap-2">
-                                            <img
-                                                src={filePreview || formData.file_url || ''}
-                                                alt="Protocol preview"
-                                                className="max-w-xs max-h-48 rounded-lg object-contain"
-                                            />
-                                            <p className="text-xs text-gray-500 mt-2">Click to change image</p>
-                                        </div>
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-2">
-                                            <Image className="w-10 h-10 text-gray-400" />
-                                            <p className="text-sm text-gray-600">Click to upload an image</p>
-                                            <p className="text-xs text-gray-400">JPG, PNG, WebP, GIF, etc.</p>
-                                        </div>
-                                    )}
-                                </div>
+                                <p className="block text-sm font-medium text-gray-700 mb-1">Protocol photos</p>
+                                <p className="text-xs text-gray-600 mb-3">
+                                    Up to 2 photos for this peptide and strength (e.g. page 1 and page 2 of the protocol). Customers see them in this order.
+                                </p>
+                                <ProtocolPhotoSlots slots={photoSlots} onChange={setPhotoSlots} isDisabled={isProcessing || uploading} />
                                 {uploading && (
                                     <div className="mt-3">
                                         <div className="w-full bg-gray-200 rounded-full h-2">
                                             <div className="bg-gray-900 h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
                                         </div>
-                                        <p className="text-xs text-gray-500 mt-1 text-center">Uploading... {uploadProgress}%</p>
+                                        <p className="text-xs text-gray-600 mt-1 text-center">Uploading... {uploadProgress}%</p>
                                     </div>
                                 )}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -531,7 +515,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Assigned products ({productIds.length})
                             </label>
-                            <p className="text-xs text-gray-500 mb-2">
+                            <p className="text-xs text-gray-600 mb-2">
                                 Customers who order these products get this protocol in their protocol email.
                             </p>
                             <input
@@ -543,7 +527,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                             />
                             <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100" role="group" aria-label="Assigned products">
                                 {products.length === 0 ? (
-                                    <p className="text-sm text-gray-500 p-3">No products found.</p>
+                                    <p className="text-sm text-gray-600 p-3">No products found.</p>
                                 ) : (
                                     [...products]
                                         .filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase()) || productIds.includes(p.id))
@@ -600,7 +584,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                 <div className="space-y-3">
                     {protocols.length === 0 ? (
                         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-                            <p className="text-gray-500">No protocols yet. Add your first protocol!</p>
+                            <p className="text-gray-600">No protocols yet. Add your first protocol!</p>
                         </div>
                     ) : (
                         protocols.map((protocol) => (
@@ -627,7 +611,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                             ) : (
                                                 <span className="text-xs font-medium text-gray-600 bg-gray-200 px-2 py-0.5 rounded">Draft</span>
                                             )}
-                                            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded" title="Version">
+                                            <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded" title="Version">
                                                 v{protocol.version ?? 1}
                                             </span>
                                         </div>
@@ -637,8 +621,10 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                                 {protocol.dosage} • {protocol.frequency}
                                             </p>
                                         ) : (
-                                            <p className="text-sm text-gray-500 mt-1">
-                                                {protocol.content_type === 'file' ? 'File attached' : 'Image attached'}
+                                            <p className="text-sm text-gray-600 mt-1">
+                                                {protocol.content_type === 'file'
+                                                    ? 'File attached'
+                                                    : (protocol.photos?.length ?? 0) > 1 ? '2 photos attached' : 'Image attached'}
                                             </p>
                                         )}
                                         {(() => {
@@ -646,7 +632,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                                 .map(id => products.find(p => p.id === id)?.name)
                                                 .filter(Boolean);
                                             return (
-                                                <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                                <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
                                                     <Package className="w-3 h-3" />
                                                     {names.length ? names.join(', ') : 'Not assigned to a product'}
                                                 </p>
@@ -658,7 +644,7 @@ const ProtocolManager: React.FC<ProtocolManagerProps> = ({ onBack }) => {
                                         <button
                                             onClick={() => handleToggleActive(protocol.id, protocol.active)}
                                             disabled={isProcessing}
-                                            className={`p-2 rounded-lg transition-colors ${protocol.active ? 'text-green-600 hover:bg-green-50' : 'text-gray-400 hover:bg-gray-100'}`}
+                                            className={`p-2 rounded-lg transition-colors ${protocol.active ? 'text-green-600 hover:bg-green-50' : 'text-gray-600 hover:bg-gray-100'}`}
                                             title={protocol.active ? 'Hide from website' : 'Show on website'}
                                         >
                                             {protocol.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Edit, Trash2, Save, X, ArrowLeft, CreditCard, Upload } from 'lucide-react';
+import { Plus, Edit, Trash2, Save, X, ArrowLeft, CreditCard } from 'lucide-react';
 import { usePaymentMethods, PaymentMethod } from '../hooks/usePaymentMethods';
 import ImageUpload from './ImageUpload';
 
@@ -196,7 +196,7 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
                 <label className="block text-xs sm:text-sm font-medium text-gray-900 mb-1.5 sm:mb-2">
                   QR Code Image (Optional)
                 </label>
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-gray-600 mb-2">
                   Upload a QR code image or paste an image URL. If upload fails, you can use the URL input below.
                 </p>
                 <ImageUpload
@@ -232,7 +232,7 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
                   className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-gray-900 transition-colors text-gray-900"
                   placeholder="0"
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-600 mt-1">
                   Lower numbers appear first in the checkout
                 </p>
               </div>
@@ -294,8 +294,8 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
 
             {paymentMethods.length === 0 ? (
               <div className="text-center py-8">
-                <CreditCard className="h-10 w-10 sm:h-12 sm:w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-sm sm:text-base text-gray-500 mb-4">No payment methods found</p>
+                <CreditCard className="h-10 w-10 sm:h-12 sm:w-12 text-gray-600 mx-auto mb-4" />
+                <p className="text-sm sm:text-base text-gray-600 mb-4">No payment methods found</p>
                 <button
                   onClick={handleAddMethod}
                   className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl border border-gray-900/20 text-sm sm:text-base"
@@ -324,8 +324,8 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-sm sm:text-base text-gray-900 mb-1">{method.name}</h3>
                         <p className="text-xs sm:text-sm text-gray-600 truncate">{method.account_number}</p>
-                        <p className="text-xs sm:text-sm text-gray-500 truncate">Account: {method.account_name}</p>
-                        <p className="text-xs text-gray-400 mt-1">ID: {method.id} • Order: #{method.sort_order}</p>
+                        <p className="text-xs sm:text-sm text-gray-600 truncate">Account: {method.account_name}</p>
+                        <p className="text-xs text-gray-600 mt-1">ID: {method.id} • Order: #{method.sort_order}</p>
                       </div>
                     </div>
 

@@ -215,3 +215,46 @@ describe('rendering', () => {
     expect(buildSubject(null, 3)).toBe('Your protocols from PepperAnni');
   });
 });
+
+describe('two-photo image protocols', () => {
+  const resolveOne = (p: ProtocolLike): EmailProtocol =>
+    resolveOrderProtocols(items('A'), [{ product_id: 'A', protocol_id: p.id, sort_order: 0 }], [p])[0];
+  const photoProtocol = () =>
+    resolveOne(fileProtocol({ content_type: 'image', photos: ['aod5-1.jpg', 'aod5-2.jpg'], file_path: 'aod5-1.jpg' }));
+  const twoLinks = ['https://signed/aod5-1', 'https://signed/aod5-2'];
+
+  it('renders a link for each photo in the HTML email', () => {
+    const html = renderProtocolsHtml([{ ...photoProtocol(), download_urls: twoLinks }]);
+    expect(html).toContain('href="https://signed/aod5-1"');
+    expect(html).toContain('href="https://signed/aod5-2"');
+    expect(html).toContain('View protocol photo 1');
+    expect(html).toContain('View protocol photo 2');
+  });
+
+  it('lists every photo link in the plain-text email', () => {
+    const text = renderProtocolsText([{ ...photoProtocol(), download_urls: twoLinks }]);
+    expect(text).toContain('View protocol photo 1: https://signed/aod5-1');
+    expect(text).toContain('View protocol photo 2: https://signed/aod5-2');
+  });
+
+  it('exposes all photo links to the PostHog template, keeping download_url as photo 1', () => {
+    const [row] = toTemplateProtocols([{ ...photoProtocol(), download_urls: twoLinks }]);
+    expect(row.download_url).toBe('https://signed/aod5-1');
+    expect(row.downloads).toEqual([
+      { url: 'https://signed/aod5-1', label: 'View protocol photo 1' },
+      { url: 'https://signed/aod5-2', label: 'View protocol photo 2' },
+    ]);
+  });
+
+  it('keeps the single-image label when only one photo is available', () => {
+    const html = renderProtocolsHtml([{ ...photoProtocol(), download_urls: ['https://signed/aod5-1'] }]);
+    expect(html).toContain('View protocol image');
+    expect(html).not.toContain('photo 2');
+  });
+
+  it('drops unsafe photo links', () => {
+    const html = renderProtocolsHtml([{ ...photoProtocol(), download_urls: ['javascript:alert(1)', 'https://signed/ok'] }]);
+    expect(html).not.toContain('javascript:');
+    expect(html).toContain('href="https://signed/ok"');
+  });
+});

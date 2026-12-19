@@ -127,7 +127,7 @@ export function AreaChart({
       <div
         role="img"
         aria-label={`${ariaLabel}: no data`}
-        className="flex items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-400"
+        className="flex items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-600"
         style={{ height }}
       >
         No data
@@ -266,11 +266,11 @@ export function AreaChart({
       </svg>
 
       {/* Y min/max labels (overlaid, top-right & bottom-right) */}
-      <span className="pointer-events-none absolute right-1 top-0 text-[10px] font-medium text-gray-400">
+      <span className="pointer-events-none absolute right-1 top-0 text-[10px] font-medium text-gray-600">
         {valueFormatter(plot.maxVal)}
       </span>
       <span
-        className="pointer-events-none absolute right-1 text-[10px] font-medium text-gray-400"
+        className="pointer-events-none absolute right-1 text-[10px] font-medium text-gray-600"
         style={{ bottom: PAD_BOTTOM - 2 }}
       >
         {valueFormatter(plot.minVal)}
@@ -285,7 +285,7 @@ export function AreaChart({
           return (
             <span
               key={`xl-${i}`}
-              className="absolute text-[10px] text-gray-400"
+              className="absolute text-[10px] text-gray-600"
               style={{
                 left: `${leftPct}%`,
                 transform: isFirst
@@ -319,7 +319,7 @@ export function AreaChart({
             <span className="tabular-nums">{valueFormatter(data[hover.index].value)}</span>
           </div>
           {safeComparison && safeComparison[hover.index] && (
-            <div className="mt-0.5 flex items-center gap-1.5 text-gray-500">
+            <div className="mt-0.5 flex items-center gap-1.5 text-gray-600">
               <span className="inline-block h-2 w-2 rounded-full bg-gray-400" />
               <span className="tabular-nums">
                 {valueFormatter(safeComparison[hover.index].value)}

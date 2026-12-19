@@ -5,17 +5,17 @@ import PromoPopup from './PromoPopup';
 
 // Mock posthog
 const mockCapture = vi.fn();
+const mockIdentifyUser = vi.fn();
 vi.mock('../lib/posthog', () => ({
   default: { capture: (...args: unknown[]) => mockCapture(...args) },
+  identifyUser: (...args: unknown[]) => mockIdentifyUser(...args),
 }));
 
 // Mock supabase - use lazy arrow to avoid hoisting issue
-const mockUpsert = vi.fn().mockResolvedValue({ error: null });
+const mockRpc = vi.fn().mockResolvedValue({ error: null });
 vi.mock('../lib/supabase', () => ({
   supabase: {
-    from: () => ({
-      upsert: (...args: unknown[]) => mockUpsert(...args),
-    }),
+    rpc: (...args: unknown[]) => mockRpc(...args),
   },
 }));
 
@@ -34,7 +34,7 @@ describe('PromoPopup', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    mockUpsert.mockResolvedValue({ error: null });
+    mockRpc.mockResolvedValue({ error: null });
   });
 
   afterEach(() => {
@@ -145,7 +145,7 @@ describe('PromoPopup', () => {
       renderAndShow();
 
       await userEvent.click(screen.getByText('Get Exclusive Promos'));
-      expect(mockUpsert).not.toHaveBeenCalled();
+      expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('shows validation error for invalid email', async () => {
@@ -156,7 +156,7 @@ describe('PromoPopup', () => {
       await userEvent.click(screen.getByText('Get Exclusive Promos'));
 
       expect(screen.getByText('Please enter a valid email address')).toBeInTheDocument();
-      expect(mockUpsert).not.toHaveBeenCalled();
+      expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('submits valid email and shows success', async () => {
@@ -166,10 +166,14 @@ describe('PromoPopup', () => {
       await userEvent.click(screen.getByText('Get Exclusive Promos'));
 
       await waitFor(() => {
-        expect(mockUpsert).toHaveBeenCalledWith(
-          { email: 'user@example.com', source: 'tbs_promo_popup' },
-          { onConflict: 'email', ignoreDuplicates: true },
-        );
+        expect(mockRpc).toHaveBeenCalledWith('subscribe_to_promos', {
+          p_email: 'user@example.com',
+          p_source: 'tbs_promo_popup',
+        });
+        expect(mockIdentifyUser).toHaveBeenCalledWith('user@example.com', {
+          subscribed: true,
+          subscription_source: 'promo_popup',
+        });
       });
 
       expect(screen.getByText("You're on the list!")).toBeInTheDocument();
@@ -188,8 +192,8 @@ describe('PromoPopup', () => {
     });
 
     it('shows "Subscribing..." while submitting', async () => {
-      let resolveInsert!: (value: any) => void;
-      mockUpsert.mockReturnValueOnce(new Promise(r => { resolveInsert = r; }));
+      let resolveRpc!: (value: any) => void;
+      mockRpc.mockReturnValueOnce(new Promise(r => { resolveRpc = r; }));
 
       renderAndShow();
 
@@ -198,7 +202,7 @@ describe('PromoPopup', () => {
 
       expect(screen.getByText('Subscribing...')).toBeInTheDocument();
 
-      resolveInsert({ error: null });
+      resolveRpc({ error: null });
       await waitFor(() => {
         expect(screen.getByText("You're on the list!")).toBeInTheDocument();
       });
@@ -208,8 +212,8 @@ describe('PromoPopup', () => {
   // --- Error Handling ---
 
   describe('error handling', () => {
-    it('handles duplicate email silently via upsert', async () => {
-      mockUpsert.mockResolvedValueOnce({ error: null });
+    it('handles duplicate email silently via RPC', async () => {
+      mockRpc.mockResolvedValueOnce({ error: null });
       renderAndShow();
 
       await userEvent.type(screen.getByPlaceholderText('your@email.com'), 'existing@test.com');
@@ -221,7 +225,7 @@ describe('PromoPopup', () => {
     });
 
     it('shows error for non-duplicate DB errors', async () => {
-      mockUpsert.mockResolvedValueOnce({ error: { code: '500', message: 'fail' } });
+      mockRpc.mockResolvedValueOnce({ error: { code: '500', message: 'fail' } });
       renderAndShow();
 
       await userEvent.type(screen.getByPlaceholderText('your@email.com'), 'user@test.com');
@@ -233,7 +237,7 @@ describe('PromoPopup', () => {
     });
 
     it('shows error when insert throws', async () => {
-      mockUpsert.mockRejectedValueOnce(new Error('Network failure'));
+      mockRpc.mockRejectedValueOnce(new Error('Network failure'));
       renderAndShow();
 
       await userEvent.type(screen.getByPlaceholderText('your@email.com'), 'user@test.com');

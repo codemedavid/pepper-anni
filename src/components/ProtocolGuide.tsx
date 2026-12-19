@@ -4,6 +4,41 @@ import Header from './Header';
 import Footer from './Footer';
 import { useCart } from '../hooks/useCart';
 import { usePortalProtocols } from '../hooks/usePortalProtocols';
+import type { Protocol } from '../hooks/useProtocols';
+
+/** Every photo of an image protocol (max 2), falling back to the legacy single image. */
+const protocolImageUrls = (protocol: Protocol): string[] =>
+    protocol.image_urls?.length ? protocol.image_urls : protocol.file_url ? [protocol.file_url] : [];
+
+type ProtocolPhotosProps = {
+    name: string;
+    urls: string[];
+};
+
+/** Stacked protocol photos (page 1, page 2) sized for reading on a phone. */
+const ProtocolPhotos = ({ name, urls }: ProtocolPhotosProps) => {
+    if (!urls.length) return null;
+    const isMulti = urls.length > 1;
+    return (
+        <div className="mt-4 space-y-4">
+            {urls.map((url, index) => (
+                <figure key={url} className="max-w-2xl mx-auto">
+                    <img
+                        src={url}
+                        alt={isMulti ? `${name} protocol photo ${index + 1} of ${urls.length}` : `${name} protocol`}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        className="w-full rounded-xl shadow-sm"
+                    />
+                    {isMulti && (
+                        <figcaption className="mt-2 text-center text-xs font-medium text-charcoal-500">
+                            Photo {index + 1} of {urls.length}
+                        </figcaption>
+                    )}
+                </figure>
+            ))}
+        </div>
+    );
+};
 
 interface UnlockCardProps {
     onUnlock: (password: string) => Promise<{ success: boolean; error?: string }>;
@@ -262,14 +297,8 @@ const ProtocolGuide: React.FC = () => {
                                 {expandedProtocol === protocol.id && (
                                     <div className="px-5 pb-5 border-t border-brand-100">
                                         {/* Image content */}
-                                        {protocol.content_type === 'image' && protocol.file_url && (
-                                            <div className="mt-4">
-                                                <img
-                                                    src={protocol.file_url}
-                                                    alt={`${protocol.name} protocol`}
-                                                    className="w-full max-w-2xl mx-auto rounded-xl shadow-sm"
-                                                />
-                                            </div>
+                                        {protocol.content_type === 'image' && (
+                                            <ProtocolPhotos name={protocol.name} urls={protocolImageUrls(protocol)} />
                                         )}
 
                                         {/* File content */}

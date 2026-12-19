@@ -32,7 +32,7 @@ export function BarChart({
       <div
         role="img"
         aria-label={`${ariaLabel}: no data`}
-        className="flex items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-400"
+        className="flex items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-600"
         style={{ height }}
       >
         No data
@@ -156,7 +156,7 @@ export function BarChart({
             })(),
           }}
         >
-          <div className="whitespace-nowrap text-gray-300">{data[hovered].label}</div>
+          <div className="whitespace-nowrap text-gray-500">{data[hovered].label}</div>
           <div className="whitespace-nowrap">{valueFormatter(Number(data[hovered].value) || 0)}</div>
         </div>
       )}

@@ -7,7 +7,12 @@ import { EdgeError } from '../lib/edgeApi';
 const mockCallEdge = vi.fn();
 vi.mock('../lib/edgeApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/edgeApi')>();
-  return { ...actual, callEdge: (...args: unknown[]) => mockCallEdge(...args) };
+  return {
+    ...actual,
+    // The Business Management launcher pings its own function; keep it out of the auth call sequence.
+    callEdge: (fn: string, ...args: unknown[]) =>
+      fn === 'business-admin' ? Promise.reject(new actual.EdgeError('Not deployed', 404)) : mockCallEdge(fn, ...args),
+  };
 });
 
 vi.mock('../hooks/useMenu', () => ({

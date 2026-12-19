@@ -6,9 +6,12 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
 export class EdgeError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  /** Parsed JSON body of the failed response (e.g. structured conflict details). */
+  data: unknown;
+  constructor(message: string, status: number, data: unknown = null) {
     super(message);
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -31,7 +34,7 @@ export async function callEdge<T = unknown>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new EdgeError((data as { error?: string }).error || `Request failed (${res.status})`, res.status);
+    throw new EdgeError((data as { error?: string }).error || `Request failed (${res.status})`, res.status, data);
   }
   return data as T;
 }

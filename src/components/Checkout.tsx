@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ShieldCheck, Package, CreditCard, Activity, Copy, Check, MessageCircle, Tag, Upload, Database, Lock, Truck } from 'lucide-react';
-import type { CartItem } from '../types';
+import type { CartItem, PromoCode } from '../types';
 import { usePaymentMethods } from '../hooks/usePaymentMethods';
 import { useShippingLocations } from '../hooks/useShippingLocations';
 import { useCouriers } from '../hooks/useCouriers';
@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { useImageUpload } from '../hooks/useImageUpload';
 import posthog, { identifyUser } from '../lib/posthog';
 import { saveOrder } from '../lib/orderHistory';
+import { randomUuid } from '../lib/uuid';
 
 interface CheckoutProps {
     cartItems: CartItem[];
@@ -61,7 +62,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
 
     // Promo Code State
     const [promoCode, setPromoCode] = useState('');
-    const [appliedPromo, setAppliedPromo] = useState<any>(null);
+    const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
     const [discountAmount, setDiscountAmount] = useState(0);
     const [isApplyingPromo, setIsApplyingPromo] = useState(false);
     const [promoError, setPromoError] = useState('');
@@ -246,9 +247,10 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
             if (paymentProof) {
                 try {
                     paymentProofUrl = await uploadImage(paymentProof);
-                } catch (uploadError: any) {
+                } catch (uploadError: unknown) {
                     console.error('Failed to upload payment proof:', uploadError);
-                    alert(`Failed to upload payment proof: ${uploadError.message}`);
+                    const reason = uploadError instanceof Error ? uploadError.message : 'Unknown error';
+                    alert(`Failed to upload payment proof: ${reason}`);
                     return;
                 }
             }
@@ -279,10 +281,14 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
             const randomDigits = Math.floor(Math.random() * 9000 + 1000); // 1000-9999
             const customOrderNumber = `PPA-${randomDigits}`;
 
-            // Save order to database
-            const { data: orderData, error: orderError } = await supabase
+            // Save order to database. The id is generated here and the row is NOT read back, so
+            // checkout keeps working once `orders` is locked to insert-only for the public key.
+            const orderId = randomUuid();
+            const createdAt = new Date().toISOString();
+            const { error: orderError } = await supabase
                 .from('orders')
                 .insert([{
+                    id: orderId,
                     customer_name: fullName,
                     customer_email: email,
                     customer_phone: phone,
@@ -307,9 +313,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
                     promo_code: appliedPromo?.code || null,
                     discount_applied: discountAmount,
                     order_number: customOrderNumber
-                }])
-                .select()
-                .single();
+                }]);
 
             if (orderError) {
                 console.error('❌ Error saving order:', orderError);
@@ -337,12 +341,11 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
                 }
             }
 
-            console.log('✅ Order saved to database:', orderData);
 
             // Save a lightweight copy to localStorage so the customer can re-track it
             // from the "Track Your Order" page without remembering the order number.
             saveOrder({
-                id: orderData?.id || '',
+                id: orderId,
                 order_number: customOrderNumber,
                 total: finalTotal,
                 item_count: orderItems.length,
@@ -350,7 +353,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
                     .map(item => `${item.quantity}x ${item.product_name}`)
                     .join(', '),
                 status: 'new',
-                created_at: orderData?.created_at || new Date().toISOString(),
+                created_at: createdAt,
             });
 
             // Build item descriptions for email
@@ -370,7 +373,7 @@ const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clea
 
             posthog.capture('tbs_order_placed', {
                 order_number: customOrderNumber,
-                order_id: orderData?.id,
+                order_id: orderId,
                 email: email,
                 customer_name: fullName,
                 customer_phone: phone,

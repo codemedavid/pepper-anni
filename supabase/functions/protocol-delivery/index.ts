@@ -27,6 +27,7 @@ import {
   snapshotProtocols,
   toTemplateProtocols,
 } from "../_shared/protocolEmail.ts";
+import { photoRefs, photoStoragePaths, resolvePhotoUrls } from "../_shared/protocolPhotos.ts";
 
 const BUCKET = "protocol-files";
 const EVENT = "tbs_protocols_ready";
@@ -127,7 +128,7 @@ async function buildEmail(order: OrderRow, cfg: ConfigRow): Promise<BuiltEmail> 
     const { data: rows, error: pErr } = await admin
       .from("protocols")
       .select(
-        "id, name, category, dosage, frequency, duration, notes, storage, sort_order, active, version, content_type, file_url, file_path, product_id",
+        "id, name, category, dosage, frequency, duration, notes, storage, sort_order, active, version, content_type, file_url, file_path, photos, product_id",
       )
       .eq("active", true)
       .or(orFilter);
@@ -138,17 +139,24 @@ async function buildEmail(order: OrderRow, cfg: ConfigRow): Promise<BuiltEmail> 
   const resolved = resolveOrderProtocols(items, assignments, protocols);
   const linkTtlDays = cfg.link_ttl_days ?? 30;
 
-  const withLinks: EmailProtocol[] = await Promise.all(
-    resolved.map(async (p) => {
-      let url: string | null = null;
-      if (p.file_path) {
-        const { data, error } = await admin.storage.from(BUCKET).createSignedUrl(p.file_path, linkTtlDays * 86400);
-        if (error) console.error(`sign ${p.file_path} failed:`, error.message);
-        url = data?.signedUrl ?? null;
-      }
-      return { ...p, download_url: url ?? p.file_url ?? null };
-    }),
-  );
+  // Sign every private object once (single files and all photos of two-photo image protocols).
+  const signed = new Map<string, string>();
+  const paths = photoStoragePaths(resolved);
+  if (paths.length) {
+    const { data, error } = await admin.storage.from(BUCKET).createSignedUrls(paths, linkTtlDays * 86400);
+    if (error) console.error("signing protocol files failed:", error.message);
+    for (const d of data ?? []) if (d.path && d.signedUrl) signed.set(d.path, d.signedUrl);
+  }
+
+  const withLinks: EmailProtocol[] = resolved.map((p) => {
+    const url = p.file_path ? signed.get(p.file_path) ?? null : null;
+    const photos = photoRefs(p);
+    return {
+      ...p,
+      download_url: url ?? p.file_url ?? null,
+      download_urls: photos.length ? resolvePhotoUrls(photos, signed) : null,
+    };
+  });
 
   const { data: portal } = await admin
     .from("protocol_portal_settings")

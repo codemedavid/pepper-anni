@@ -39,14 +39,6 @@ const TITLE: Record<string, string> = {
   cancelled: "❌ Order",
 };
 
-const CONTACT_LABEL: Record<string, string> = {
-  whatsapp: "WhatsApp",
-  messenger: "Messenger",
-  instagram: "Instagram",
-  viber: "Viber",
-  telegram: "Telegram",
-};
-
 const TG_TEXT_LIMIT = 4096;
 
 const json = (body: unknown, status = 200) =>
@@ -170,41 +162,28 @@ function keyboardFor(status: string): unknown[] | null {
   }
 }
 
-function buildCardText(o: any, status: string, courierName: string | null, locationName: string, meta: any): string {
-  const lines: string[] = [];
-  lines.push(`${TITLE[status] || "🛒 Order"} #${orderRef(o)}`);
-  lines.push(`Customer: ${o.customer_name ?? ""}`);
-  lines.push(`Email: ${o.customer_email ?? ""}`);
-  lines.push(`Phone: ${o.customer_phone ?? ""}`);
-  const contact = o.contact_method ? (CONTACT_LABEL[String(o.contact_method).toLowerCase()] || o.contact_method) : "—";
-  lines.push(`Contact via: ${contact}`);
-
-  lines.push("Items:");
+function buildCardText(o: any, status: string, meta: any): string {
   const items = Array.isArray(o.order_items) ? o.order_items : [];
-  const MAX_ITEM_LINES = 40;
-  const shown = items.slice(0, MAX_ITEM_LINES);
-  for (const it of shown) {
-    const variation = it.variation_name ? ` - ${it.variation_name}` : "";
-    lines.push(`• ${it.product_name}${variation} × ${it.quantity} — ${peso(it.price)}`);
-  }
-  if (items.length > MAX_ITEM_LINES) lines.push(`…and ${items.length - MAX_ITEM_LINES} more item(s)`);
-
-  const discount = Number(o.discount_applied) || 0;
-  const subtotal = (Number(o.total_price) || 0) + discount;
-  lines.push(`Subtotal: ${peso(subtotal)}`);
-  if (discount > 0) lines.push(`Discount (${o.promo_code || "PROMO"}): -${peso(discount)}`);
-
-  const fee = Number(o.shipping_fee) || 0;
-  const courierSuffix = courierName ? ` (${courierName})` : "";
-  const shipWhere = locationName ? ` (${locationName}${courierSuffix})` : courierName ? ` (${courierName})` : "";
-  lines.push(`Shipping: ${peso(fee)}${shipWhere}`);
-  lines.push(`Total: ${peso((Number(o.total_price) || 0) + fee)}`);
-  lines.push(`Payment: ${o.payment_method_name || "—"}`);
-
+  const totalQty = items.reduce((sum: number, it: any) => sum + (Number(it.quantity) || 0), 0);
   const addr = [o.shipping_address, o.shipping_barangay, o.shipping_city, o.shipping_state, o.shipping_zip_code]
     .filter((x) => x && String(x).trim().length > 0).join(", ");
+  const total = (Number(o.total_price) || 0) + (Number(o.shipping_fee) || 0);
+
+  const lines: string[] = [];
+  lines.push(`${TITLE[status] || "🛒 Order"} #${orderRef(o)}`);
+  lines.push("");
+  lines.push(`Name: ${o.customer_name ?? ""}`);
   lines.push(`Address: ${addr}`);
-  lines.push(`Status: ${status}`);
+  lines.push(`Number: ${o.customer_phone ?? ""}`);
+  lines.push(`Qty: ${totalQty}`);
+  lines.push("Items ordered:");
+  const MAX_ITEM_LINES = 40;
+  for (const it of items.slice(0, MAX_ITEM_LINES)) {
+    const variation = it.variation_name ? ` - ${it.variation_name}` : "";
+    lines.push(`• ${it.product_name}${variation} × ${it.quantity}`);
+  }
+  if (items.length > MAX_ITEM_LINES) lines.push(`…and ${items.length - MAX_ITEM_LINES} more item(s)`);
+  lines.push(`Total: ${peso(total)}`);
 
   const footer: string[] = [];
   if (meta?.confirmed_at) footer.push(`✅ Confirmed by ${who(meta.confirmed_by)} at ${fmtUTC(meta.confirmed_at)}`);
@@ -216,30 +195,6 @@ function buildCardText(o: any, status: string, courierName: string | null, locat
   let text = lines.join("\n");
   if (text.length > TG_TEXT_LIMIT) text = text.slice(0, TG_TEXT_LIMIT - 2) + "\n…";
   return text;
-}
-
-async function resolveCourier(o: any): Promise<string | null> {
-  try {
-    if (o.courier_id) {
-      const { data } = await admin.from("couriers").select("name").eq("id", o.courier_id).maybeSingle();
-      if (data?.name) return data.name;
-    }
-    if (o.shipping_provider) {
-      const { data } = await admin.from("couriers").select("name").eq("code", o.shipping_provider).maybeSingle();
-      if (data?.name) return data.name;
-    }
-  } catch (_) { /* best effort */ }
-  return null;
-}
-
-async function resolveLocation(o: any): Promise<string> {
-  const raw = o.shipping_location;
-  if (!raw) return "";
-  try {
-    const { data } = await admin.from("shipping_locations").select("name").eq("id", raw).maybeSingle();
-    if (data?.name) return data.name;
-  } catch (_) { /* best effort */ }
-  return String(raw).replace(/_/g, " ");
 }
 
 // ---- main --------------------------------------------------------------------
@@ -267,8 +222,6 @@ Deno.serve(async (req) => {
   const chatId = Number(cfg.chat_id);
   const status = order.order_status as string;
   const targetThread = await threadFor(STATUS_TOPIC[status] ?? "new_orders");
-  const courierName = await resolveCourier(order);
-  const locationName = await resolveLocation(order);
 
   // load (or claim) the per-order bookkeeping row
   let { data: existing } = await admin.from("order_telegram_messages").select("*").eq("order_id", orderId).maybeSingle();
@@ -310,7 +263,7 @@ Deno.serve(async (req) => {
   const actionAt = isNewTransition ? nowIso : last?.at ?? nowIso;
   const meta = { confirmed_by: confirmedBy, confirmed_at: confirmedAt, actionActor: actor, actionAt };
 
-  const text = buildCardText(order, status, courierName, locationName, meta);
+  const text = buildCardText(order, status, meta);
   const keyboard = keyboardFor(status);
   const proofCaption = `Payment proof for order #${orderRef(order)}`;
 

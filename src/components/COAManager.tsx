@@ -67,7 +67,7 @@ const COAManager: React.FC<COAManagerProps> = ({ onBack }) => {
   const toggleCOAPage = async (enabled: boolean) => {
     try {
       // First, check if the setting exists
-      const { data: existing, error: checkError } = await supabase
+      const { error: checkError } = await supabase
         .from('site_settings')
         .select('id')
         .eq('id', 'coa_page_enabled')
@@ -278,7 +278,7 @@ const COAManager: React.FC<COAManagerProps> = ({ onBack }) => {
               />
               <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-gold-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-600"></div>
             </label>
-            <span className={`text-xs font-semibold ${coaPageEnabled ? 'text-gold-600' : 'text-gray-400'}`}>
+            <span className={`text-xs font-semibold ${coaPageEnabled ? 'text-gold-600' : 'text-gray-600'}`}>
               {coaPageEnabled ? 'ON' : 'OFF'}
             </span>
           </div>
@@ -473,8 +473,8 @@ const COAManager: React.FC<COAManagerProps> = ({ onBack }) => {
       <div className="space-y-4">
         {coaReports.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-3xl border-2 border-sky-100">
-            <Shield className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">No COA reports yet. Add your first lab report!</p>
+            <Shield className="w-16 h-16 text-gray-500 mx-auto mb-4" />
+            <p className="text-gray-600">No COA reports yet. Add your first lab report!</p>
           </div>
         ) : (
           coaReports.map((report) => (
@@ -497,19 +497,19 @@ const COAManager: React.FC<COAManagerProps> = ({ onBack }) => {
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div>
-                      <span className="text-gray-500">Purity:</span>
+                      <span className="text-gray-600">Purity:</span>
                       <p className="font-bold text-green-600">{report.purity_percentage}%</p>
                     </div>
                     <div>
-                      <span className="text-gray-500">Quantity:</span>
+                      <span className="text-gray-600">Quantity:</span>
                       <p className="font-bold text-sky-600">{report.quantity}</p>
                     </div>
                     <div>
-                      <span className="text-gray-500">Task Number:</span>
+                      <span className="text-gray-600">Task Number:</span>
                       <p className="font-mono text-gray-800">{report.task_number}</p>
                     </div>
                     <div>
-                      <span className="text-gray-500">Test Date:</span>
+                      <span className="text-gray-600">Test Date:</span>
                       <p className="text-gray-800">{new Date(report.test_date).toLocaleDateString()}</p>
                     </div>
                   </div>
@@ -524,7 +524,7 @@ const COAManager: React.FC<COAManagerProps> = ({ onBack }) => {
                       <ExternalLink className="w-4 h-4" />
                       Verify on Janoshik
                     </a>
-                    <span className="text-gray-400">•</span>
+                    <span className="text-gray-600">•</span>
                     <span className="text-gray-600">Lab: {report.laboratory}</span>
                   </div>
                 </div>

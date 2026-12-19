@@ -31,7 +31,7 @@ export function HeatmapChart({
   if (!cells.length || !hasData) {
     return (
       <div
-        className="flex h-40 items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-400"
+        className="flex h-40 items-center justify-center rounded-xl bg-gray-50 text-sm text-gray-600"
         role="img"
         aria-label={`${ariaLabel}: no data`}
       >
@@ -68,7 +68,7 @@ export function HeatmapChart({
         <div className="flex flex-col gap-1">
           {DAY_LABELS.map((dayLabel, day) => (
             <div key={dayLabel} className="flex items-center gap-1">
-              <span className="w-8 shrink-0 text-right text-[11px] font-medium text-gray-500">
+              <span className="w-8 shrink-0 text-right text-[11px] font-medium text-gray-600">
                 {dayLabel}
               </span>
               <div
@@ -104,7 +104,7 @@ export function HeatmapChart({
               {HOURS.map((hour) => (
                 <span
                   key={hour}
-                  className="text-center text-[10px] text-gray-400"
+                  className="text-center text-[10px] text-gray-600"
                   aria-hidden="true"
                 >
                   {SPARSE_HOURS.has(hour) ? formatHour(hour) : ''}

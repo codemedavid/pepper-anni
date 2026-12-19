@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Save, X, ArrowLeft, TrendingUp, Package, Users, FolderOpen, CreditCard, Sparkles, Layers, Shield, RefreshCw, Warehouse, ShoppingCart, HelpCircle, MapPin, Tag, Truck, Star, BarChart3, Mail } from 'lucide-react';
+import { Plus, Edit, Trash2, Save, X, ArrowLeft, Sparkles, Layers, RefreshCw } from 'lucide-react';
 import type { Product } from '../types';
 import { useMenu } from '../hooks/useMenu';
 import { useCategories } from '../hooks/useCategories';
@@ -23,6 +23,11 @@ import ProtocolManager from './ProtocolManager';
 import ProtocolDeliveriesManager from './ProtocolDeliveriesManager';
 import ReviewsManager from './ReviewsManager';
 import SalesAnalytics from './SalesAnalytics';
+import { BusinessDataProvider } from './business/BusinessDataContext';
+import { BusinessSuite, type SectionId } from './business/BusinessSuite';
+import { AdminHome } from './admin/AdminHome';
+import type { AdminTarget, AdminView } from './admin/adminNav';
+import { clearBusinessCache } from '../lib/business/dataCache';
 // GuideManager removed (Peptalk functionality disabled)
 
 const AdminDashboard: React.FC = () => {
@@ -37,7 +42,8 @@ const AdminDashboard: React.FC = () => {
   const [isRotating, setIsRotating] = useState(false);
   const { products, loading, addProduct, updateProduct, deleteProduct, refreshProducts } = useMenu();
   const { categories } = useCategories();
-  const [currentView, setCurrentView] = useState<'dashboard' | 'products' | 'add' | 'edit' | 'categories' | 'payments' | 'inventory' | 'orders' | 'shipping' | 'coa' | 'faq' | 'settings' | 'promo-codes' | 'couriers' | 'protocols' | 'protocol-emails' | 'reviews' | 'analytics'>('dashboard');
+  const [currentView, setCurrentView] = useState<AdminView>('dashboard');
+  const [businessSection, setBusinessSection] = useState<SectionId>('overview');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [managingVariationsProductId, setManagingVariationsProductId] = useState<string | null>(null);
@@ -244,6 +250,7 @@ const AdminDashboard: React.FC = () => {
 
       if (editingProduct) {
         // Remove read-only fields and relations before updating
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured only to omit these fields
         const { id, created_at, updated_at, variations, ...updateData } = formData as Product;
 
         // EXPLICITLY ensure image_url is included (even if it's null/undefined)
@@ -336,6 +343,7 @@ const AdminDashboard: React.FC = () => {
         }
       } else {
         // Remove non-creatable fields for new products
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured only to omit these fields
         const { variations, ...createData } = formData;
 
         // EXPLICITLY ensure image_url is included
@@ -430,10 +438,6 @@ const AdminDashboard: React.FC = () => {
   const totalProducts = products.length;
   const featuredProducts = products.filter(p => p.featured).length;
   const availableProducts = products.filter(p => p.available).length;
-  const categoryCounts = categories.map(cat => ({
-    ...cat,
-    count: products.filter(p => p.category === cat.id).length
-  }));
 
   // Validate a stored session on mount: optimistic, then drop to the login screen if the server rejects it.
   useEffect(() => {
@@ -484,6 +488,7 @@ const AdminDashboard: React.FC = () => {
 
   const handleLogout = () => {
     clearAdminToken();
+    clearBusinessCache();
     setIsAuthenticated(false);
     setMustRotate(false);
     setPassword('');
@@ -548,19 +553,19 @@ const AdminDashboard: React.FC = () => {
               />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Admin Access</h1>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-600">
               Enter password to continue
             </p>
           </div>
 
           <form onSubmit={handleLogin}>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
+              <label className="block text-sm font-medium text-gray-500 mb-2">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-navy-900 focus:border-transparent transition-colors placeholder-gray-400"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-navy-900 focus:border-transparent transition-colors placeholder-gray-500"
                 placeholder="Enter admin password"
                 autoComplete="current-password"
                 required
@@ -583,13 +588,13 @@ const AdminDashboard: React.FC = () => {
 
   // Forced admin password change: the seeded password was public (old JS bundle).
   if (mustRotate) {
-    const field = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-navy-900 focus:border-transparent transition-colors placeholder-gray-400';
+    const field = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-navy-900 focus:border-transparent transition-colors placeholder-gray-500';
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <div className="bg-white rounded-xl shadow-lg p-6 md:p-8 w-full max-w-md border border-gray-200">
           <div className="text-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Change admin password</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600">
               The current admin password is no longer secret. Choose a new one to continue.
             </p>
           </div>
@@ -613,7 +618,7 @@ const AdminDashboard: React.FC = () => {
             <button type="submit" disabled={isRotating} className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold transition-all shadow-md disabled:opacity-60">
               {isRotating ? 'Saving...' : 'Change password'}
             </button>
-            <button type="button" onClick={handleLogout} className="w-full mt-3 text-sm text-gray-500 hover:text-gray-900">
+            <button type="button" onClick={handleLogout} className="w-full mt-3 text-sm text-gray-600 hover:text-gray-900">
               Log out
             </button>
           </form>
@@ -627,7 +632,7 @@ const AdminDashboard: React.FC = () => {
       <div className="min-h-screen bg-theme-bg flex items-center justify-center px-4">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-sm text-gray-400 font-medium">Loading...</p>
+          <p className="text-sm text-gray-600 font-medium">Loading...</p>
         </div>
       </div>
     );
@@ -687,7 +692,7 @@ const AdminDashboard: React.FC = () => {
                       type="text"
                       value={formData.name || ''}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="e.g., BPC-157 5mg"
                     />
                   </div>
@@ -697,7 +702,7 @@ const AdminDashboard: React.FC = () => {
                     <textarea
                       value={formData.description || ''}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400 resize-y"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500 resize-y"
                       placeholder="Detailed product description... (press Enter for new lines, leave a blank line between paragraphs)"
                       rows={10}
                     />
@@ -708,7 +713,7 @@ const AdminDashboard: React.FC = () => {
                     <select
                       value={formData.category || ''}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                     >
                       {categories.map(cat => (
                         <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -723,7 +728,7 @@ const AdminDashboard: React.FC = () => {
                       step="1"
                       value={formData.base_price || ''}
                       onChange={(e) => setFormData({ ...formData, base_price: Number(e.target.value) })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="0"
                     />
                     {editingProduct && editingProduct.variations && editingProduct.variations.length > 0 && (
@@ -750,7 +755,7 @@ const AdminDashboard: React.FC = () => {
                       step="0.1"
                       value={formData.purity_percentage || ''}
                       onChange={(e) => setFormData({ ...formData, purity_percentage: Number(e.target.value) })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="99.0"
                     />
                   </div>
@@ -761,7 +766,7 @@ const AdminDashboard: React.FC = () => {
                       type="text"
                       value={formData.molecular_weight || ''}
                       onChange={(e) => setFormData({ ...formData, molecular_weight: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="e.g., 1419.55 g/mol"
                     />
                   </div>
@@ -772,7 +777,7 @@ const AdminDashboard: React.FC = () => {
                       type="text"
                       value={formData.cas_number || ''}
                       onChange={(e) => setFormData({ ...formData, cas_number: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="e.g., 137525-51-0"
                     />
                   </div>
@@ -783,7 +788,7 @@ const AdminDashboard: React.FC = () => {
                       type="text"
                       value={formData.storage_conditions || ''}
                       onChange={(e) => setFormData({ ...formData, storage_conditions: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="Store at -20°C"
                     />
                   </div>
@@ -794,7 +799,7 @@ const AdminDashboard: React.FC = () => {
                       type="text"
                       value={formData.sequence || ''}
                       onChange={(e) => setFormData({ ...formData, sequence: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="e.g., GEPPPGKPADDAGLV"
                     />
                   </div>
@@ -860,11 +865,11 @@ const AdminDashboard: React.FC = () => {
                         const items = e.target.value.split('\n').filter(item => item.trim() !== '');
                         setFormData({ ...formData, inclusions: items.length > 0 ? items : null });
                       }}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400 min-h-[80px]"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500 min-h-[80px]"
                       placeholder="Xpeptide Kit Inclusion:&#10;1 Peptide Vial&#10;1 Bacteriostatic Water&#10;6 Insulin Syringes&#10;1 3ml Syringe&#10;Alcohol Pads&#10;Xpeptide Manual Guide"
                       rows={6}
                     />
-                    <p className="text-xs text-gray-500 mt-2 flex items-start gap-1.5">
+                    <p className="text-xs text-gray-600 mt-2 flex items-start gap-1.5">
                       <span className="text-brand-400 font-bold">💡</span>
                       <span>Enter each item on a new line. These will be displayed as a checklist on the product detail page. Check "This is a SET product" above to enable this feature.</span>
                     </p>
@@ -901,7 +906,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
                 ) : (
                   <div className="text-center py-4">
-                    <p className="text-xs text-gray-500 mb-2">Enable "This is a SET product" to add inclusions</p>
+                    <p className="text-xs text-gray-600 mb-2">Enable "This is a SET product" to add inclusions</p>
                     <button
                       type="button"
                       onClick={() => {
@@ -929,7 +934,7 @@ const AdminDashboard: React.FC = () => {
                       type="number"
                       value={formData.stock_quantity || ''}
                       onChange={(e) => setFormData({ ...formData, stock_quantity: Number(e.target.value) })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="0"
                     />
                   </div>
@@ -972,7 +977,7 @@ const AdminDashboard: React.FC = () => {
                       step="1"
                       value={formData.discount_price || ''}
                       onChange={(e) => setFormData({ ...formData, discount_price: Number(e.target.value) || null })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-500 focus:border-transparent transition-all bg-white text-black placeholder-gray-500"
                       placeholder="0"
                     />
                   </div>
@@ -997,7 +1002,7 @@ const AdminDashboard: React.FC = () => {
                   <span className="text-base md:text-lg">🖼️</span>
                   Product Image
                 </h3>
-                <p className="text-xs text-gray-500 mb-2">
+                <p className="text-xs text-gray-600 mb-2">
                   Upload a product image (optional). This will appear on the customer-facing site.
                 </p>
                 <ImageUpload
@@ -1115,7 +1120,7 @@ const AdminDashboard: React.FC = () => {
                       />
                       <div className="flex-1 min-w-0">
                         <h3 className="text-sm font-bold text-gray-900 truncate">{product.name}</h3>
-                        <p className="text-xs text-gray-500 line-clamp-2">{product.description}</p>
+                        <p className="text-xs text-gray-600 line-clamp-2">{product.description}</p>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
@@ -1154,17 +1159,17 @@ const AdminDashboard: React.FC = () => {
                   <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                     <div className="flex items-center gap-3">
                       <div>
-                        <div className="text-[10px] text-gray-500">Price</div>
+                        <div className="text-[10px] text-gray-600">Price</div>
                         <div className="text-sm font-bold text-gray-900">
                           ₱{product.base_price.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-500">Stock</div>
+                        <div className="text-[10px] text-gray-600">Stock</div>
                         <div className="text-sm font-semibold text-gray-900">{product.stock_quantity}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-500">Sizes</div>
+                        <div className="text-[10px] text-gray-600">Sizes</div>
                         <div className="text-sm font-semibold text-brand-400">{product.variations?.length || 0}</div>
                       </div>
                     </div>
@@ -1220,7 +1225,7 @@ const AdminDashboard: React.FC = () => {
                         </td>
                         <td className="px-4 py-2">
                           <div className="text-xs font-semibold text-gray-900">{product.name}</div>
-                          <div className="text-[10px] text-gray-500 truncate max-w-xs">{product.description}</div>
+                          <div className="text-[10px] text-gray-600 truncate max-w-xs">{product.description}</div>
                         </td>
                         <td className="px-4 py-2 text-xs text-gray-600 hidden lg:table-cell">
                           {categories.find(cat => cat.id === product.category)?.name}
@@ -1239,12 +1244,12 @@ const AdminDashboard: React.FC = () => {
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-600 text-white">
                                 {product.variations.length} {product.variations.length === 1 ? 'size' : 'sizes'}
                               </span>
-                              <div className="text-[9px] text-gray-500 mt-0.5">
+                              <div className="text-[9px] text-gray-600 mt-0.5">
                                 Click <Layers className="w-2.5 h-2.5 inline text-brand-400" /> to edit
                               </div>
                             </div>
                           ) : (
-                            <span className="text-[10px] text-gray-400">No sizes</span>
+                            <span className="text-[10px] text-gray-600">No sizes</span>
                           )}
                         </td>
                         <td className="px-4 py-2">
@@ -1280,7 +1285,7 @@ const AdminDashboard: React.FC = () => {
                               disabled={isProcessing}
                               className={`p-1.5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed ${product.variations && product.variations.length > 0
                                 ? 'bg-amber-500 text-black hover:bg-amber-600 shadow-md hover:shadow-lg cursor-pointer'
-                                : 'text-gray-400 hover:bg-gray-100 cursor-pointer'
+                                : 'text-gray-600 hover:bg-gray-100 cursor-pointer'
                                 } `}
                               title="Manage Sizes - Click here to edit prices!"
                             >
@@ -1343,6 +1348,14 @@ const AdminDashboard: React.FC = () => {
   }
 
   // Sales Analytics View
+  if (currentView === 'business') {
+    return (
+      <BusinessDataProvider>
+        <BusinessSuite initialSection={businessSection} onBack={() => setCurrentView('dashboard')} />
+      </BusinessDataProvider>
+    );
+  }
+
   if (currentView === 'analytics') {
     return <SalesAnalytics onBack={() => setCurrentView('dashboard')} />;
   }
@@ -1420,7 +1433,7 @@ const AdminDashboard: React.FC = () => {
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => setCurrentView('dashboard')}
-            className="mb-4 text-gray-500 hover:text-gray-900 flex items-center gap-2 font-medium"
+            className="mb-4 text-gray-600 hover:text-gray-900 flex items-center gap-2 font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -1458,7 +1471,7 @@ const AdminDashboard: React.FC = () => {
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => setCurrentView('dashboard')}
-            className="mb-4 text-gray-500 hover:text-gray-900 flex items-center gap-2 font-medium"
+            className="mb-4 text-gray-600 hover:text-gray-900 flex items-center gap-2 font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -1470,344 +1483,23 @@ const AdminDashboard: React.FC = () => {
   }
 
   // Dashboard View
+  const handleHomeSelect = (target: AdminTarget) => {
+    if (target === 'add-product') handleAddProduct();
+    else setCurrentView(target);
+  };
+
   return (
     <>
       {variationManagerModal}
-      <div className="min-h-screen bg-gray-50 font-outfit">
-        <div className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
-              <div className="flex items-center space-x-4">
-                <div className="h-10 flex items-center">
-                  <img
-                    src="/logo.png"
-                    alt="PepperAnni"
-                    className="h-10 w-auto object-contain"
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                    <p className="text-xs text-gray-500 font-medium tracking-wide border px-1.5 py-0.5 rounded-full border-gray-200 bg-gray-50">
-                      ADMIN DASHBOARD
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <a
-                  href="/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-500 hover:text-gray-900 transition-colors font-medium text-sm hidden sm:block"
-                >
-                  View Website
-                </a>
-                <button
-                  onClick={handleLogout}
-                  className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg transition-colors font-medium text-sm shadow-sm"
-                >
-                  Logout
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <button
-              onClick={() => setCurrentView('products')}
-              className="group relative overflow-hidden bg-white rounded-2xl p-5 border border-gray-200 hover:border-blue-500 hover:shadow-lg transition-all duration-300 text-left"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Package className="w-24 h-24 text-blue-600" />
-              </div>
-              <div className="relative z-10">
-                <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Package className="h-5 w-5 text-blue-600" />
-                </div>
-                <p className="text-sm font-medium text-gray-500 mb-1">Total Products</p>
-                <p className="text-3xl font-bold text-gray-900 tracking-tight">{totalProducts}</p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setCurrentView('products')}
-              className="group relative overflow-hidden bg-white rounded-2xl p-5 border border-gray-200 hover:border-green-500 hover:shadow-lg transition-all duration-300 text-left"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                <TrendingUp className="w-24 h-24 text-green-600" />
-              </div>
-              <div className="relative z-10">
-                <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <TrendingUp className="h-5 w-5 text-green-600" />
-                </div>
-                <p className="text-sm font-medium text-gray-500 mb-1">Available Stock</p>
-                <p className="text-3xl font-bold text-gray-900 tracking-tight">{availableProducts}</p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setCurrentView('products')}
-              className="group relative overflow-hidden bg-white rounded-2xl p-5 border border-gray-200 hover:border-amber-500 hover:shadow-lg transition-all duration-300 text-left"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Sparkles className="w-24 h-24 text-amber-600" />
-              </div>
-              <div className="relative z-10">
-                <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Sparkles className="h-5 w-5 text-amber-600" />
-                </div>
-                <p className="text-sm font-medium text-gray-500 mb-1">Featured Items</p>
-                <p className="text-3xl font-bold text-gray-900 tracking-tight">{featuredProducts}</p>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setCurrentView('categories')}
-              className="group relative overflow-hidden bg-white rounded-2xl p-5 border border-gray-200 hover:border-purple-500 hover:shadow-lg transition-all duration-300 text-left"
-            >
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                <Users className="w-24 h-24 text-purple-600" />
-              </div>
-              <div className="relative z-10">
-                <div className="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Users className="h-5 w-5 text-purple-600" />
-                </div>
-                <p className="text-sm font-medium text-gray-500 mb-1">Categories</p>
-                <p className="text-3xl font-bold text-gray-900 tracking-tight">{categories.length}</p>
-              </div>
-            </button>
-          </div>
-
-          {/* Quick Actions & Categories */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
-              <h3 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-                <div className="w-1 h-6 bg-blue-600 rounded-full"></div>
-                Quick Actions
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  onClick={() => setCurrentView('analytics')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <BarChart3 className="h-5 w-5 text-indigo-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">Sales Analytics</span>
-                    <span className="text-xs text-gray-500">Revenue & insights</span>
-                  </div>
-                </button>
-                <button
-                  onClick={handleAddProduct}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Plus className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">Add Product</span>
-                    <span className="text-xs text-gray-500">Create new item</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('products')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Package className="h-5 w-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-emerald-600 transition-colors">Manage Products</span>
-                    <span className="text-xs text-gray-500">Edit existing items</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('categories')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-pink-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <FolderOpen className="h-5 w-5 text-pink-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-pink-600 transition-colors">Categories</span>
-                    <span className="text-xs text-gray-500">Organize items</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('orders')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <ShoppingCart className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-amber-600 transition-colors">Orders</span>
-                    <span className="text-xs text-gray-500">View transactions</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('inventory')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Warehouse className="h-5 w-5 text-orange-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">Inventory</span>
-                    <span className="text-xs text-gray-500">Track stock</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('shipping')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <MapPin className="h-5 w-5 text-cyan-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-cyan-600 transition-colors">Shipping</span>
-                    <span className="text-xs text-gray-500">Manage rates</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('couriers')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Truck className="h-5 w-5 text-teal-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-teal-600 transition-colors">Couriers</span>
-                    <span className="text-xs text-gray-500">Manage couriers</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('coa')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Shield className="h-5 w-5 text-indigo-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">Lab Results</span>
-                    <span className="text-xs text-gray-500">Manage COAs</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('promo-codes')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Tag className="h-5 w-5 text-rose-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-rose-600 transition-colors">Promo Codes</span>
-                    <span className="text-xs text-gray-500">Manage discounts</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('payments')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <CreditCard className="h-5 w-5 text-violet-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-violet-600 transition-colors">Payments</span>
-                    <span className="text-xs text-gray-500">Manage methods</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('faq')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <HelpCircle className="h-5 w-5 text-teal-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-teal-600 transition-colors">FAQ</span>
-                    <span className="text-xs text-gray-500">Manage content</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('protocols')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Shield className="h-5 w-5 text-rose-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-rose-600 transition-colors">Protocols</span>
-                    <span className="text-xs text-gray-500">Peptide guides</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('protocol-emails')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Mail className="h-5 w-5 text-rose-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-rose-600 transition-colors">Protocol Emails</span>
-                    <span className="text-xs text-gray-500">Delivery status &amp; resend</span>
-                  </div>
-                </button>
-                <button
-                  onClick={() => setCurrentView('reviews')}
-                  className="group flex items-center gap-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-all border border-transparent hover:border-gray-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Star className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <span className="block text-sm font-semibold text-gray-900 group-hover:text-amber-600 transition-colors">Reviews</span>
-                    <span className="text-xs text-gray-500">Review wall</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
-              <h3 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-                <div className="w-1 h-6 bg-purple-600 rounded-full"></div>
-                Categories
-              </h3>
-              <div className="space-y-1">
-                {categoryCounts.map((category, index) => {
-                  const bgColors = [
-                    'bg-blue-100 text-blue-700',
-                    'bg-purple-100 text-purple-700',
-                    'bg-emerald-100 text-emerald-700',
-                    'bg-amber-100 text-amber-700',
-                    'bg-rose-100 text-rose-700',
-                    'bg-cyan-100 text-cyan-700'
-                  ];
-                  return (
-                    <div key={category.id} className="group flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 rounded-lg transition-all cursor-default">
-                      <span className="text-sm font-medium text-gray-600 group-hover:text-gray-900 transition-colors">{category.name}</span>
-                      <span className={`text-[10px] font-bold ${bgColors[index % bgColors.length]} px-2.5 py-1 rounded-full`}>
-                        {category.count}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-6 p-4 bg-blue-50 rounded-xl border border-blue-100">
-                <p className="text-xs text-blue-700 text-center leading-relaxed font-medium">
-                  Tip: Manage your categories inventory and product distribution from the "Categories" tab.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      <AdminHome
+        stats={{ products: totalProducts, available: availableProducts, featured: featuredProducts, categories: categories.length }}
+        onSelect={handleHomeSelect}
+        onOpenBusiness={(section) => {
+          setBusinessSection(section);
+          setCurrentView('business');
+        }}
+        onLogout={handleLogout}
+      />
     </>
   );
 };

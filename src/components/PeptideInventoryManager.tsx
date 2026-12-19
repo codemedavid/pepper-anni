@@ -1,9 +1,18 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowLeft, Package, TrendingUp, AlertTriangle, Search, Edit, Trash2, Plus, Download, RefreshCw, Layers } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { ArrowLeft, Package, TrendingUp, AlertTriangle, Search, Edit, Trash2, RefreshCw } from 'lucide-react';
 import type { Product } from '../types';
 import { useMenu } from '../hooks/useMenu';
 import { useCategories } from '../hooks/useCategories';
 import { supabase } from '../lib/supabase';
+import { fetchFullOrderRows } from '../lib/business/businessApi';
+
+const SOLD_STATUSES = ['confirmed', 'processing', 'shipped', 'delivered'];
+
+interface SoldOrder {
+  total_price: number | string | null;
+  shipping_fee: number | string | null;
+  order_items: { quantity?: number }[] | null;
+}
 
 interface PeptideInventoryManagerProps {
   onBack: () => void;
@@ -16,7 +25,21 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<SoldOrder[]>([]);
+
+  const loadOrders = useCallback(async () => {
+    try {
+      // Admin-only edge function (orders are not readable with the public key).
+      const rows = await fetchFullOrderRows();
+      const counted = rows.filter(
+        (o) => SOLD_STATUSES.includes(String(o.order_status)) && o.payment_status === 'paid',
+      );
+      setOrders(counted as unknown as SoldOrder[]);
+    } catch (error) {
+      console.error('Error loading orders for sales:', error);
+      setOrders([]);
+    }
+  }, []);
 
   // Load confirmed orders for sales calculation
   useEffect(() => {
@@ -32,23 +55,7 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
     return () => {
       window.removeEventListener('orderConfirmed', handleOrderConfirmed);
     };
-  }, []);
-
-  const loadOrders = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('total_price, shipping_fee, order_items, order_status')
-        .in('order_status', ['confirmed', 'processing', 'shipped', 'delivered'])
-        .eq('payment_status', 'paid');
-
-      if (error) throw error;
-      setOrders(data || []);
-    } catch (error) {
-      console.error('Error loading orders for sales:', error);
-      setOrders([]);
-    }
-  };
+  }, [loadOrders]);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -61,7 +68,7 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
     // Calculate total vials sold from confirmed orders
     const totalVialsSold = orders.reduce((sum, order) => {
       if (order.order_items && Array.isArray(order.order_items)) {
-        const vialsInOrder = order.order_items.reduce((itemSum: number, item: any) => {
+        const vialsInOrder = order.order_items.reduce((itemSum: number, item: { quantity?: number }) => {
           return itemSum + (item.quantity || 0);
         }, 0);
         return sum + vialsInOrder;
@@ -270,7 +277,7 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
               <TrendingUp className="w-4 h-4 md:w-5 md:h-5 text-gold-600" />
             </div>
             <p className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900">₱{stats.totalSales.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-            <p className="text-xs text-gray-500 mt-1">Vials Sold: {stats.totalVialsSold}</p>
+            <p className="text-xs text-gray-600 mt-1">Vials Sold: {stats.totalVialsSold}</p>
           </div>
 
           {/* Inventory Value */}
@@ -280,7 +287,7 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
               <Package className="w-4 h-4 md:w-5 md:h-5 text-gold-600" />
             </div>
             <p className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900">₱{stats.totalInventoryValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-            <p className="text-xs text-gray-500 mt-1">Total Items: {stats.totalItems}</p>
+            <p className="text-xs text-gray-600 mt-1">Total Items: {stats.totalItems}</p>
           </div>
 
           {/* Low Stock */}
@@ -298,7 +305,7 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
         <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-3 md:p-4 mb-4 md:mb-6 border border-navy-700/30">
           <div className="flex flex-col md:flex-row gap-2 md:gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-600 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search by name..."
@@ -342,9 +349,9 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
         <div className="space-y-4">
           {filteredProducts.length === 0 ? (
             <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-8 md:p-12 text-center border border-navy-700/30">
-              <Package className="w-12 h-12 md:w-16 md:h-16 text-gray-400 mx-auto mb-4" />
+              <Package className="w-12 h-12 md:w-16 md:h-16 text-gray-600 mx-auto mb-4" />
               <p className="text-gray-600 font-medium text-base md:text-lg">No products found</p>
-              <p className="text-gray-500 text-xs md:text-sm mt-2">Try adjusting your search or filters</p>
+              <p className="text-gray-600 text-xs md:text-sm mt-2">Try adjusting your search or filters</p>
             </div>
           ) : (
             filteredProducts.map((product) => (
@@ -411,21 +418,21 @@ const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ product, categori
 
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 text-xs md:text-sm">
                     <div>
-                      <span className="text-gray-500 text-[10px] md:text-xs">Price per Vial</span>
+                      <span className="text-gray-600 text-[10px] md:text-xs">Price per Vial</span>
                       <p className="font-semibold text-gray-900">₱{variation.price.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
                     </div>
                     <div>
-                      <span className="text-gray-500 text-[10px] md:text-xs">Quantity</span>
+                      <span className="text-gray-600 text-[10px] md:text-xs">Quantity</span>
                       <p className="font-semibold text-gray-900">{variation.stock_quantity} vials</p>
                     </div>
                     <div>
-                      <span className="text-gray-500 text-[10px] md:text-xs">Total Value</span>
+                      <span className="text-gray-600 text-[10px] md:text-xs">Total Value</span>
                       <p className="font-semibold text-gold-600">
                         ₱{(variation.stock_quantity * variation.price).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                       </p>
                     </div>
                     <div>
-                      <span className="text-gray-500 text-[10px] md:text-xs">Expiration</span>
+                      <span className="text-gray-600 text-[10px] md:text-xs">Expiration</span>
                       <p className="font-semibold text-gray-900">N/A</p>
                     </div>
                   </div>
@@ -520,21 +527,21 @@ const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ product, categori
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 text-xs md:text-sm">
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Price per Vial</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Price per Vial</span>
               <p className="font-semibold text-gray-900">₱{price.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Quantity</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Quantity</span>
               <p className="font-semibold text-gray-900">{product.stock_quantity} vials</p>
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Total Value</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Total Value</span>
               <p className="font-semibold text-gold-600">
                 ₱{(product.stock_quantity * price).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
               </p>
             </div>
             <div>
-              <span className="text-gray-500 text-[10px] md:text-xs">Expiration</span>
+              <span className="text-gray-600 text-[10px] md:text-xs">Expiration</span>
               <p className="font-semibold text-gray-900">N/A</p>
             </div>
           </div>

@@ -109,7 +109,7 @@ const SiteSettingsManager: React.FC = () => {
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Loading settings...</div>;
+    return <div className="p-8 text-center text-gray-600">Loading settings...</div>;
   }
 
   return (
@@ -117,7 +117,7 @@ const SiteSettingsManager: React.FC = () => {
       {/* General Site Settings Card */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-          <Layout className="w-5 h-5 text-gray-500" />
+          <Layout className="w-5 h-5 text-gray-600" />
           General Site Settings
         </h2>
 
@@ -186,7 +186,7 @@ const SiteSettingsManager: React.FC = () => {
             </div>
             <div>
               <h2 className="text-xl font-bold text-gray-900">Homepage Content</h2>
-              <p className="text-sm text-gray-500 mt-1">Customize the landing page text.</p>
+              <p className="text-sm text-gray-600 mt-1">Customize the landing page text.</p>
             </div>
           </div>
           <button
@@ -207,7 +207,7 @@ const SiteSettingsManager: React.FC = () => {
               name="hero_badge_text"
               value={formData.hero_badge_text}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
               placeholder="e.g. Premium Peptide Solutions"
             />
           </div>

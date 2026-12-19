@@ -71,8 +71,8 @@ const OrderTracking: React.FC = () => {
                     setSavedOrders(getSavedOrders());
                 }
                 posthog.capture('tbs_order_tracked', {
-                    order_number: data.order_number,
-                    order_status: data.order_status,
+                    order_number: trackingOrder.order_number,
+                    order_status: trackingOrder.order_status,
                 });
             } else {
                 setError('Order not found.');

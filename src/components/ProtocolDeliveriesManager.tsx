@@ -122,7 +122,7 @@ export const ProtocolPreviewModal: React.FC<{ orderId: string; onClose: () => vo
         </div>
         <div className="p-4 overflow-y-auto space-y-3 text-sm text-gray-800">
           {error && <p className="text-red-600">{error}</p>}
-          {!data && !error && <p className="text-gray-500">Loading preview...</p>}
+          {!data && !error && <p className="text-gray-600">Loading preview...</p>}
           {data && (
             <>
               <div className="space-y-1">
@@ -146,7 +146,7 @@ export const ProtocolPreviewModal: React.FC<{ orderId: string; onClose: () => vo
                 srcDoc={data.html}
                 className="w-full h-[60vh] border border-gray-200 rounded-lg bg-white"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600">
                 Approximate layout. The final email uses the PostHog template; download links in the preview are live.
               </p>
             </>
@@ -208,18 +208,18 @@ export const OrderProtocolEmailPanel: React.FC<{ orderId: string; orderStatus: s
           </h3>
           <div className="mt-1 text-xs md:text-sm text-gray-700 space-y-1">
             {deliveries === null ? (
-              <p className="text-gray-500">Loading...</p>
+              <p className="text-gray-600">Loading...</p>
             ) : !latest ? (
-              <p className="text-gray-500">
+              <p className="text-gray-600">
                 {orderStatus === 'new' ? 'Sent automatically when the order is confirmed.' : 'No protocol email recorded for this order.'}
               </p>
             ) : (
               <>
                 <p className="flex flex-wrap items-center gap-2">
                   <DeliveryStatusBadge delivery={latest} />
-                  <span className="text-gray-500">{formatTime(latest.created_at)}</span>
-                  <span className="text-gray-500">{latest.trigger_source === 'auto' ? 'Automatic' : 'Manual resend'}</span>
-                  {deliveries.length > 1 && <span className="text-gray-500">({deliveries.length} sends)</span>}
+                  <span className="text-gray-600">{formatTime(latest.created_at)}</span>
+                  <span className="text-gray-600">{latest.trigger_source === 'auto' ? 'Automatic' : 'Manual resend'}</span>
+                  {deliveries.length > 1 && <span className="text-gray-600">({deliveries.length} sends)</span>}
                 </p>
                 {protocolNames(latest) && <p className="truncate">Protocols: {protocolNames(latest)}</p>}
                 {latest.status_reason && <p className="text-red-600 break-words">{latest.status_reason}</p>}
@@ -405,7 +405,7 @@ const ProtocolDeliveriesManager: React.FC<ProtocolDeliveriesManagerProps> = ({ o
               ))}
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
               <input
                 type="text"
                 placeholder="Search by order number or email..."
@@ -420,9 +420,9 @@ const ProtocolDeliveriesManager: React.FC<ProtocolDeliveriesManagerProps> = ({ o
           {error && <div className="px-4 py-3 bg-red-50 text-red-700 text-sm border-b border-red-100">{error}</div>}
 
           {loading && deliveries.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">Loading...</div>
+            <div className="p-8 text-center text-gray-600">Loading...</div>
           ) : deliveries.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">No protocol emails found.</div>
+            <div className="p-8 text-center text-gray-600">No protocol emails found.</div>
           ) : (
             <>
               {/* Mobile: cards */}
@@ -433,13 +433,13 @@ const ProtocolDeliveriesManager: React.FC<ProtocolDeliveriesManagerProps> = ({ o
                       <div className="min-w-0">
                         <p className="font-bold text-teal-600">{d.order_number || d.order_id.slice(0, 8)}</p>
                         <p className="text-sm text-gray-800 truncate">{d.customer_name}</p>
-                        <p className="text-xs text-gray-500 truncate">{d.customer_email || 'no email'}</p>
+                        <p className="text-xs text-gray-600 truncate">{d.customer_email || 'no email'}</p>
                       </div>
                       <DeliveryStatusBadge delivery={d} />
                     </div>
                     {protocolNames(d) && <p className="text-sm text-gray-700">{protocolNames(d)}</p>}
                     {d.status_reason && <p className="text-xs text-red-600 break-words">{d.status_reason}</p>}
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-600">
                       {formatTime(d.created_at)} · {d.trigger_source === 'auto' ? 'Auto' : 'Manual'} · {d.attempts} attempt{d.attempts === 1 ? '' : 's'}
                     </p>
                     {actions(d)}
@@ -450,7 +450,7 @@ const ProtocolDeliveriesManager: React.FC<ProtocolDeliveriesManagerProps> = ({ o
               {/* Desktop: table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                  <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-600">
                     <tr>
                       <th className="px-4 py-3">Order</th>
                       <th className="px-4 py-3">Customer</th>
@@ -466,13 +466,13 @@ const ProtocolDeliveriesManager: React.FC<ProtocolDeliveriesManagerProps> = ({ o
                       <tr key={d.id} className="align-top hover:bg-gray-50">
                         <td className="px-4 py-3">
                           <p className="font-semibold text-teal-600">{d.order_number || d.order_id.slice(0, 8)}</p>
-                          <p className="text-xs text-gray-500">{d.trigger_source === 'auto' ? 'Auto' : 'Manual'}</p>
+                          <p className="text-xs text-gray-600">{d.trigger_source === 'auto' ? 'Auto' : 'Manual'}</p>
                         </td>
                         <td className="px-4 py-3 max-w-[220px]">
                           <p className="text-gray-800 truncate">{d.customer_name}</p>
-                          <p className="text-xs text-gray-500 truncate">{d.customer_email || 'no email'}</p>
+                          <p className="text-xs text-gray-600 truncate">{d.customer_email || 'no email'}</p>
                         </td>
-                        <td className="px-4 py-3 text-gray-700 max-w-[260px]">{protocolNames(d) || <span className="text-gray-400">none</span>}</td>
+                        <td className="px-4 py-3 text-gray-700 max-w-[260px]">{protocolNames(d) || <span className="text-gray-600">none</span>}</td>
                         <td className="px-4 py-3 max-w-[240px]">
                           <DeliveryStatusBadge delivery={d} />
                           {d.status_reason && <p className="mt-1 text-xs text-red-600 break-words">{d.status_reason}</p>}

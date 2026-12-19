@@ -8,7 +8,7 @@ interface CategoryManagerProps {
 }
 
 const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
-  const { categories, addCategory, updateCategory, deleteCategory, reorderCategories } = useCategories();
+  const { categories, addCategory, updateCategory, deleteCategory } = useCategories();
   const [currentView, setCurrentView] = useState<'list' | 'add' | 'edit'>('list');
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryProductCounts, setCategoryProductCounts] = useState<Record<string, number>>({});
@@ -193,11 +193,11 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                   type="text"
                   value={formData.id}
                   onChange={(e) => setFormData({ ...formData, id: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-navy-900 transition-all text-xs sm:text-sm font-mono disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-500 text-gray-900"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-navy-900 transition-all text-xs sm:text-sm font-mono disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-600 text-gray-900"
                   placeholder="e.g., research-peptides"
                   disabled={currentView === 'edit'}
                 />
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-1.5 sm:mt-2">
+                <p className="text-[10px] sm:text-xs text-gray-600 mt-1.5 sm:mt-2">
                   {currentView === 'edit'
                     ? 'Category ID cannot be changed after creation'
                     : 'Automatically generated from name, or enter manually in kebab-case format'
@@ -221,7 +221,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                     <span className="leading-none select-none">{formData.icon || '?'}</span>
                   </div>
                 </div>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-1.5 sm:mt-2">
+                <p className="text-[10px] sm:text-xs text-gray-600 mt-1.5 sm:mt-2">
                   Use an emoji or icon character to represent this category
                 </p>
               </div>
@@ -237,7 +237,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                   className="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-navy-900 transition-all text-sm text-gray-900"
                   placeholder="0"
                 />
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-1.5 sm:mt-2">
+                <p className="text-[10px] sm:text-xs text-gray-600 mt-1.5 sm:mt-2">
                   Lower numbers appear first in the menu. Categories are sorted in ascending order.
                 </p>
               </div>
@@ -295,7 +295,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
       <div className="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
         <div className="mb-4 sm:mb-6">
           <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-0.5 sm:mb-1">Categories</h2>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-600">
             {categories.length} {categories.length === 1 ? 'category' : 'categories'} total
           </p>
         </div>
@@ -304,10 +304,10 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 sm:p-12 text-center">
             <div className="max-w-sm mx-auto">
               <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                <Package className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" />
+                <Package className="w-6 h-6 sm:w-8 sm:h-8 text-gray-600" />
               </div>
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">No categories yet</h3>
-              <p className="text-gray-500 mb-6 text-xs sm:text-sm">
+              <p className="text-gray-600 mb-6 text-xs sm:text-sm">
                 Get started by creating your first category to organize your products.
               </p>
               <button
@@ -333,9 +333,9 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
                     <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 sm:gap-2 text-gray-400 group-hover:text-gray-500 transition-colors flex-shrink-0 pt-0.5">
+                      <div className="flex items-center gap-1.5 sm:gap-2 text-gray-600 group-hover:text-gray-900 transition-colors flex-shrink-0 pt-0.5">
                         <GripVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        <span className="text-[10px] sm:text-xs font-mono text-gray-400">#{category.sort_order}</span>
+                        <span className="text-[10px] sm:text-xs font-mono text-gray-600">#{category.sort_order}</span>
                       </div>
 
                       <div className="min-w-0 flex-1">
@@ -351,13 +351,13 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                               </span>
                             )}
                             {!hasProducts && !isAllCategory && (
-                              <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium bg-gray-50 text-gray-500 border border-gray-200 whitespace-nowrap">
+                              <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200 whitespace-nowrap">
                                 No products
                               </span>
                             )}
                           </div>
                         </div>
-                        <p className="text-[10px] sm:text-xs text-gray-500 font-mono break-all">ID: {category.id}</p>
+                        <p className="text-[10px] sm:text-xs text-gray-600 font-mono break-all">ID: {category.id}</p>
                       </div>
                     </div>
 
@@ -372,7 +372,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                       <div className="flex items-center gap-0.5 sm:gap-1">
                         <button
                           onClick={() => handleEditCategory(category)}
-                          className="p-1.5 sm:p-2 text-gray-400 hover:text-gold-600 hover:bg-gold-50 rounded-lg transition-all duration-200"
+                          className="p-1.5 sm:p-2 text-gray-600 hover:text-gold-600 hover:bg-gold-50 rounded-lg transition-all duration-200"
                           title="Edit category"
                         >
                           <Edit className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -381,7 +381,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
                         <button
                           onClick={() => handleDeleteCategory(category.id)}
                           disabled={hasProducts && !isAllCategory}
-                          className="p-1.5 sm:p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 disabled:hover:bg-transparent"
+                          className="p-1.5 sm:p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-900 disabled:hover:bg-transparent"
                           title={hasProducts && !isAllCategory ? 'Cannot delete category with products' : 'Delete category'}
                         >
                           <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
