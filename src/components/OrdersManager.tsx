@@ -61,7 +61,7 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const { refreshProducts } = useMenu();
+  const { refreshProducts } = useMenu({ includeUnavailable: true });
 
   useEffect(() => {
     loadOrders();

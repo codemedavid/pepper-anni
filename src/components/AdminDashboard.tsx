@@ -40,7 +40,7 @@ const AdminDashboard: React.FC = () => {
   const [rotateForm, setRotateForm] = useState({ current: '', next: '', confirm: '' });
   const [rotateError, setRotateError] = useState('');
   const [isRotating, setIsRotating] = useState(false);
-  const { products, loading, addProduct, updateProduct, deleteProduct, refreshProducts } = useMenu();
+  const { products, loading, addProduct, updateProduct, deleteProduct, refreshProducts } = useMenu({ includeUnavailable: true });
   const { categories } = useCategories();
   const [currentView, setCurrentView] = useState<AdminView>('dashboard');
   const [businessSection, setBusinessSection] = useState<SectionId>('overview');

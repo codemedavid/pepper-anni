@@ -13,7 +13,12 @@ export interface PaymentMethod {
   updated_at: string;
 }
 
-export const usePaymentMethods = () => {
+interface UsePaymentMethodsOptions {
+  /** Admin screens pass true so inactive methods stay visible and can be re-activated. */
+  includeInactive?: boolean;
+}
+
+export const usePaymentMethods = ({ includeInactive = false }: UsePaymentMethodsOptions = {}) => {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -249,8 +254,13 @@ export const usePaymentMethods = () => {
   };
 
   useEffect(() => {
-    fetchPaymentMethods();
-  }, []);
+    if (includeInactive) {
+      fetchAllPaymentMethods();
+    } else {
+      fetchPaymentMethods();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeInactive]);
 
   return {
     paymentMethods,

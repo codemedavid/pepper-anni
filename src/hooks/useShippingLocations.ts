@@ -16,8 +16,25 @@ const defaultLocations: ShippingLocation[] = [
     { id: 'LALAMOVE', name: 'Lalamove (Metro Manila / Davao)', fee: 0, is_active: true, order_index: 3 },
 ];
 
+// J&T Express options are always offered with free shipping (₱0), regardless of
+// what is in the shipping_locations table. The names must contain "J&T" so
+// Checkout lists them under the J&T Express courier.
+export const JNT_FREE_SHIPPING_LOCATIONS: readonly ShippingLocation[] = [
+    { id: 'NCR', name: 'J&T - NCR (Metro Manila)', fee: 0, is_active: true, order_index: 1 },
+    { id: 'LBC_LUZON', name: 'J&T - Luzon (Provincial)', fee: 0, is_active: true, order_index: 2 },
+    { id: 'LBC_VISMIN', name: 'J&T - Visayas & Mindanao', fee: 0, is_active: true, order_index: 3 },
+];
+
+const JNT_FREE_SHIPPING_IDS = new Set(JNT_FREE_SHIPPING_LOCATIONS.map(loc => loc.id));
+
+/** Puts the free J&T options first, replacing any database row that shares their id. */
+export const withJntFreeShipping = (locations: readonly ShippingLocation[]): ShippingLocation[] => [
+    ...JNT_FREE_SHIPPING_LOCATIONS,
+    ...locations.filter(loc => !JNT_FREE_SHIPPING_IDS.has(loc.id)),
+];
+
 export const useShippingLocations = () => {
-    const [locations, setLocations] = useState<ShippingLocation[]>(defaultLocations);
+    const [locations, setLocations] = useState<ShippingLocation[]>(() => withJntFreeShipping(defaultLocations));
     const [loading, setLoading] = useState(true);
     const [error] = useState<string | null>(null);
 
@@ -32,15 +49,15 @@ export const useShippingLocations = () => {
 
             if (fetchError) {
                 console.warn('Shipping locations table not found, using defaults:', fetchError.message);
-                setLocations(defaultLocations);
+                setLocations(withJntFreeShipping(defaultLocations));
             } else if (data && data.length > 0) {
-                setLocations(data);
+                setLocations(withJntFreeShipping(data));
             } else {
-                setLocations(defaultLocations);
+                setLocations(withJntFreeShipping(defaultLocations));
             }
         } catch (err) {
             console.error('Error fetching shipping locations:', err);
-            setLocations(defaultLocations);
+            setLocations(withJntFreeShipping(defaultLocations));
         } finally {
             setLoading(false);
         }
