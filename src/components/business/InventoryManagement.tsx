@@ -1,4 +1,5 @@
 // Inventory Management (Modules 8 + 13): bulk stock editor, demand planning and activity log.
+import { useAdminTab } from '../admin/useAdminRoute';
 import { useCallback, useState } from 'react';
 import { InventoryEditor } from './InventoryEditor';
 import { InventoryLog } from './InventoryLog';
@@ -16,7 +17,7 @@ const TITLES: Record<Tab, { title: string; subtitle: string }> = {
 type Props = { onDirtyChange: (dirty: boolean) => void };
 
 export function InventoryManagement({ onDirtyChange }: Props) {
-  const [tab, setTab] = useState<Tab>('editor');
+  const [tab, setTab] = useAdminTab<Tab>(['editor', 'planning', 'log']);
   const [isDirty, setDirty] = useState(false);
 
   const handleDirty = useCallback(

@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Package, CheckCircle, XCircle, Clock, Truck, AlertCircle, Search, RefreshCw, Eye, MessageCircle, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Package, CheckCircle, XCircle, Clock, Truck, AlertCircle, Search, RefreshCw, Eye, Image as ImageIcon } from 'lucide-react';
 import { canChangeOrderStatus, ORDER_STATUSES } from '../../supabase/functions/_shared/salesCore';
 import { confirmOrder, errorText, fetchFullOrderRows, saveTracking, setOrderStatus } from '../lib/business/businessApi';
 import { useMenu } from '../hooks/useMenu';
 import { useCouriers } from '../hooks/useCouriers';
 import posthog from '../lib/posthog';
+import { OrderCustomerDetails } from './OrderCustomerDetails';
 import { OrderProtocolEmailPanel } from './ProtocolDeliveriesManager';
 
 interface OrderItem {
@@ -558,18 +559,18 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-white">
-      <div className="bg-white shadow-md border-b border-navy-700/30 text-gray-900">
+      <div className="bg-white shadow-md border-b border-slate-200 text-gray-900">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
           <div className="flex items-center justify-between h-12 md:h-14 gap-2">
             <div className="flex items-center space-x-2 md:space-x-4 min-w-0 flex-1">
               <button
                 onClick={onBack}
-                className="text-gray-700 hover:text-gold-600 transition-colors flex items-center gap-1 md:gap-2 group"
+                className="text-gray-700 hover:text-teal-700 transition-colors flex items-center gap-1 md:gap-2 group"
               >
                 <ArrowLeft className="h-4 w-4 md:h-5 md:w-5 group-hover:-translate-x-1 transition-transform" />
                 <span className="text-xs md:text-sm">Back to Orders</span>
               </button>
-              <h1 className="text-sm md:text-base lg:text-xl font-bold text-navy-900 truncate">
+              <h1 className="text-sm md:text-base lg:text-xl font-bold text-slate-900 truncate">
                 Order #{order.order_number || order.id.slice(0, 8).toUpperCase()}
               </h1>
             </div>
@@ -578,7 +579,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
       </div>
 
       <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 md:py-6 lg:py-8">
-        <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-4 md:p-6 border border-navy-700/30 space-y-4 md:space-y-6">
+        <div className="bg-white rounded-lg md:rounded-xl shadow-lg p-4 md:p-6 border border-slate-200 space-y-4 md:space-y-6">
           {/* Order Status */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
             <div>
@@ -615,7 +616,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                     }
                   }}
                   disabled={isProcessing}
-                  className="w-full sm:w-auto px-3 md:px-4 py-2 border border-gray-300 rounded-lg text-xs md:text-sm font-medium bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto px-3 md:px-4 py-2 border border-gray-300 rounded-lg text-xs md:text-sm font-medium bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent disabled:opacity-50 cursor-pointer"
                 >
                   {ORDER_STATUSES.filter(status => status === order.order_status || canChangeOrderStatus(order.order_status, status))
                     .map(status => <option key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</option>)}
@@ -627,41 +628,11 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
           {/* Protocol email status + resend */}
           <OrderProtocolEmailPanel key={`${order.id}-${order.order_status}`} orderId={order.id} orderStatus={order.order_status} />
 
-          {/* Customer Info */}
-          <div>
-            <h3 className="font-bold text-gray-900 mb-2 md:mb-3 text-sm md:text-base">Customer Information</h3>
-            <div className="bg-gray-50 rounded-lg p-3 md:p-4 space-y-1.5 md:space-y-2 text-xs md:text-sm text-gray-900">
-              <p><span className="font-semibold">Name:</span> {order.customer_name}</p>
-              <p><span className="font-semibold">Email:</span> {order.customer_email}</p>
-              <p><span className="font-semibold">Phone:</span> {order.customer_phone}</p>
-              {order.contact_method && (
-                <p className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold">Contact Method:</span>
-                  <span className="flex items-center gap-1 text-pink-600"><MessageCircle className="w-3 h-3 md:w-4 md:h-4" /> Instagram</span>
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Shipping Address */}
-          <div>
-            <h3 className="font-bold text-gray-900 mb-2 md:mb-3 text-sm md:text-base">Shipping Address</h3>
-            <div className="bg-gray-50 rounded-lg p-3 md:p-4 text-xs md:text-sm text-gray-900">
-              <p>{order.shipping_address}</p>
-              {order.shipping_barangay && (
-                <p>Barangay: {order.shipping_barangay}</p>
-              )}
-              <p>{order.shipping_city}, {order.shipping_state} {order.shipping_zip_code}</p>
-              <p>{order.shipping_country}</p>
-              {order.shipping_location && (
-                <p className="mt-2"><span className="font-semibold">Region:</span> {order.shipping_location}</p>
-              )}
-            </div>
-          </div>
+          <OrderCustomerDetails key={order.id} order={order} />
 
           {/* Shipping & Tracking Details (Editable) */}
           <div className="bg-blue-50 rounded-lg md:rounded-xl p-4 md:p-6 border border-blue-100">
-            <h3 className="font-bold text-navy-900 mb-4 flex items-center gap-2">
+            <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
               <Truck className="w-5 h-5 text-blue-600" />
               Shipping & Tracking Details
             </h3>
@@ -672,6 +643,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                 </label>
                 <div className="flex flex-col md:flex-row gap-2">
                   <select
+                    aria-label="Courier"
                     value={shippingProvider}
                     onChange={(e) => setShippingProvider(e.target.value)}
                     className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-black bg-white"
@@ -682,6 +654,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                   </select>
                   <input
                     type="text"
+                    aria-label="Tracking Number"
                     value={trackingNumber}
                     onChange={(e) => setTrackingNumber(e.target.value)}
                     placeholder={selectedCourier?.tracking_url_template ? "Enter tracking number" : "See App for details"}
@@ -706,6 +679,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                 </label>
                 <input
                   type="text"
+                  aria-label="Shipping Note (Optional)"
                   value={shippingNote}
                   onChange={(e) => setShippingNote(e.target.value)}
                   placeholder="e.g., Shipped via J&T Express..."
@@ -715,7 +689,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
               <button
                 onClick={() => onSaveTracking(order.id, trackingNumber, shippingProvider, shippingNote)}
                 disabled={isProcessing}
-                className="self-end px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm disabled:opacity-50"
+                className="min-h-11 w-full sm:w-auto self-end px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm disabled:opacity-50"
               >
                 {isProcessing ? 'Saving...' : 'Save Tracking Info'}
               </button>

@@ -1,5 +1,6 @@
 // Business Management shell (Module 14): section navigation (sidebar on desktop, scrollable tabs on
 // mobile), shared filters, data loading/refresh and error states for every Business Management page.
+import { useAdminRoute } from '../admin/useAdminRoute';
 import { useCallback, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -60,7 +61,6 @@ const SECTIONS: Section[] = [
 
 type Props = {
   onBack: () => void;
-  initialSection?: SectionId;
 };
 
 function SectionBody({ id, onDirtyChange }: { id: SectionId; onDirtyChange: (dirty: boolean) => void }) {
@@ -115,11 +115,12 @@ function SectionNav({ active, onSelect }: { active: SectionId; onSelect: (id: Se
   );
 }
 
-export function BusinessSuite({ onBack, initialSection = 'overview' }: Props) {
+export function BusinessSuite({ onBack }: Props) {
   const { status, error, isRefreshing, loadedAt, reload } = useBusinessData();
-  const [active, setActive] = useState<SectionId>(initialSection);
+  const { params, navigate } = useAdminRoute();
   const [hasUnsaved, setUnsaved] = useState(false);
-  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+  const section = SECTIONS.find((s) => s.id === params.get('section')) ?? SECTIONS[0];
+  const active = section.id;
 
   const handleDirty = useCallback((dirty: boolean) => setUnsaved(dirty), []);
   const confirmLeave = () => !hasUnsaved || window.confirm('You have unsaved stock changes. Leave and discard them?');
@@ -127,7 +128,7 @@ export function BusinessSuite({ onBack, initialSection = 'overview' }: Props) {
   const handleSelect = (id: SectionId) => {
     if (id === active || !confirmLeave()) return;
     setUnsaved(false);
-    setActive(id);
+    navigate('business', { section: id });
   };
   const handleBack = () => {
     if (confirmLeave()) onBack();

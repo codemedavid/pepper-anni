@@ -291,13 +291,13 @@ const PeptideInventoryManager: React.FC<PeptideInventoryManagerProps> = ({ onBac
           </div>
 
           {/* Low Stock */}
-          <div className="bg-gradient-to-br from-gold-500 to-gold-600 rounded-lg md:rounded-xl shadow-lg p-4 md:p-5 text-black border border-gold-700">
+          <div className="bg-gradient-to-br from-gold-500 to-gold-600 rounded-lg md:rounded-xl shadow-lg p-4 md:p-5 text-white border border-gold-700">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs md:text-sm font-medium">Low Stock</h3>
               <AlertTriangle className="w-4 h-4 md:w-5 md:h-5" />
             </div>
             <p className="text-xl md:text-2xl lg:text-3xl font-bold">{stats.lowStockItems}</p>
-            <p className="text-xs mt-1 opacity-80">Needs attention</p>
+            <p className="text-xs mt-1">Needs attention</p>
           </div>
         </div>
 
@@ -475,7 +475,7 @@ const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ product, categori
                           setIsEditing(true);
                           setEditStock({ [stockKey]: variation.stock_quantity });
                         }}
-                        className="flex-1 px-3 md:px-4 py-1.5 md:py-2 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-black rounded-md font-medium flex items-center justify-center gap-1.5 text-xs md:text-sm transition-colors"
+                        className="flex-1 px-3 md:px-4 py-1.5 md:py-2 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white rounded-md font-medium flex items-center justify-center gap-1.5 text-xs md:text-sm transition-colors"
                       >
                         <Edit className="w-3 h-3 md:w-4 md:h-4" />
                         Edit
@@ -584,7 +584,7 @@ const InventoryItemCard: React.FC<InventoryItemCardProps> = ({ product, categori
                   setIsEditing(true);
                   setEditStock({ [stockKey]: product.stock_quantity });
                 }}
-                className="flex-1 px-3 md:px-4 py-1.5 md:py-2 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-black rounded-md font-medium flex items-center justify-center gap-1.5 text-xs md:text-sm transition-colors"
+                className="flex-1 px-3 md:px-4 py-1.5 md:py-2 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white rounded-md font-medium flex items-center justify-center gap-1.5 text-xs md:text-sm transition-colors"
               >
                 <Edit className="w-3 h-3 md:w-4 md:h-4" />
                 Edit

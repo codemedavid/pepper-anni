@@ -98,7 +98,7 @@ const PromoBanner: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center gap-1 px-4 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1 px-4 py-1.5 bg-white text-brand-700 hover:bg-brand-50 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50"
                 >
                   {submitting ? 'Joining...' : 'Join'}
                   {!submitting && <ArrowRight className="w-3.5 h-3.5" />}
@@ -106,7 +106,7 @@ const PromoBanner: React.FC = () => {
               </form>
 
               {error && (
-                <span className="text-xs text-red-200">{error}</span>
+                <span className="text-xs text-white">{error}</span>
               )}
             </>
           )}

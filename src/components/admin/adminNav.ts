@@ -23,13 +23,12 @@ import {
 export type AdminView =
   | 'dashboard'
   | 'products'
-  | 'add'
-  | 'edit'
   | 'categories'
   | 'payments'
   | 'inventory'
   | 'orders'
   | 'shipping'
+  | 'packaging'
   | 'coa'
   | 'faq'
   | 'settings'
@@ -42,7 +41,7 @@ export type AdminView =
   | 'business';
 
 /** A tool either opens a view or starts the "add product" flow. */
-export type AdminTarget = Exclude<AdminView, 'dashboard' | 'add' | 'edit' | 'business'> | 'add-product';
+export type AdminTarget = Exclude<AdminView, 'dashboard' | 'business'> | 'add-product';
 
 export interface AdminTool {
   target: AdminTarget;
@@ -94,6 +93,7 @@ export const ADMIN_TOOL_GROUPS: AdminToolGroup[] = [
     description: 'Getting orders to customers',
     tone: 'sky',
     tools: [
+      { target: 'packaging', label: 'Product Packaging', hint: 'Pouch & box capacities and rates', Icon: Package, keywords: 'presets shipping jnt bulk' },
       { target: 'shipping', label: 'Shipping Rates', hint: 'Fees by location', Icon: MapPin, keywords: 'delivery fee location' },
       { target: 'couriers', label: 'Couriers', hint: 'Delivery partners', Icon: Truck, keywords: 'jnt lbc lalamove' },
     ],

@@ -15,6 +15,9 @@ import COAManager from './COAManager';
 import PeptideInventoryManager from './PeptideInventoryManager';
 import OrdersManager from './OrdersManager';
 import FAQManager from './FAQManager';
+import PackagingManager from './PackagingManager';
+import { PackingField } from './PackingField';
+import { readSettings, saveSettings, defaults } from '../lib/packaging';
 import ShippingManager from './ShippingManager';
 import SiteSettingsManager from './SiteSettingsManager';
 import PromoCodeManager from './PromoCodeManager';
@@ -24,9 +27,10 @@ import ProtocolDeliveriesManager from './ProtocolDeliveriesManager';
 import ReviewsManager from './ReviewsManager';
 import SalesAnalytics from './SalesAnalytics';
 import { BusinessDataProvider } from './business/BusinessDataContext';
-import { BusinessSuite, type SectionId } from './business/BusinessSuite';
+import { BusinessSuite } from './business/BusinessSuite';
 import { AdminHome } from './admin/AdminHome';
-import type { AdminTarget, AdminView } from './admin/adminNav';
+import { useAdminEditor, useAdminRoute } from './admin/useAdminRoute';
+import type { AdminTarget } from './admin/adminNav';
 import { clearBusinessCache } from '../lib/business/dataCache';
 // GuideManager removed (Peptalk functionality disabled)
 
@@ -40,11 +44,9 @@ const AdminDashboard: React.FC = () => {
   const [rotateForm, setRotateForm] = useState({ current: '', next: '', confirm: '' });
   const [rotateError, setRotateError] = useState('');
   const [isRotating, setIsRotating] = useState(false);
-  const { products, loading, addProduct, updateProduct, deleteProduct, refreshProducts } = useMenu({ includeUnavailable: true });
-  const { categories } = useCategories();
-  const [currentView, setCurrentView] = useState<AdminView>('dashboard');
-  const [businessSection, setBusinessSection] = useState<SectionId>('overview');
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const { products, loading, error: catalogError, addProduct, updateProduct, deleteProduct, refreshProducts } = useMenu({ includeUnavailable: true });
+  const { categories, loading: categoriesLoading } = useCategories();
+  const { page, navigate: setCurrentView } = useAdminRoute();
   const [isProcessing, setIsProcessing] = useState(false);
   const [managingVariationsProductId, setManagingVariationsProductId] = useState<string | null>(null);
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
@@ -84,8 +86,31 @@ const AdminDashboard: React.FC = () => {
   const [autoGenerateProtocol, setAutoGenerateProtocol] = useState(false);
 
 
-  const handleAddProduct = () => {
-    setCurrentView('add');
+  const [packing, setPacking] = useState('');
+  const [packingTypes, setPackingTypes] = useState<string[] | null>(defaults.types);
+  const [packingEdited, setPackingEdited] = useState(false);
+  function loadPacking(id?: string) {
+    setPackingEdited(false);
+    try {
+      const settings = readSettings();
+      setPackingTypes(settings.types);
+      setPacking(id ? settings.assignments[id] ?? '' : '');
+    } catch {
+      setPackingTypes(null);
+    }
+  }
+  function savePacking(id: string) {
+    if (!packingEdited) return;
+    try {
+      const settings = readSettings();
+      saveSettings({ ...settings, assignments: { ...settings.assignments, [id]: packing } });
+    } catch {
+      alert('Product saved. Local packing settings could not be saved. Retry in Product Packaging.');
+    }
+  }
+
+  const initAdd = () => {
+    loadPacking();
     setSelectedProducts(new Set());
     setManagingVariationsProductId(null);
     const defaultCategory = categories.length > 0 ? categories[0].id : 'research';
@@ -110,15 +135,19 @@ const AdminDashboard: React.FC = () => {
     setAutoGenerateProtocol(true); // Default to true for new products
   };
 
-  const handleEditProduct = (product: Product) => {
-    setEditingProduct(product);
+  const initEdit = (product: Product) => {
+    loadPacking(product.id);
+    setAutoGenerateProtocol(false);
     setFormData(product);
     setInclusionsText(product.inclusions ? product.inclusions.join('\n') : '');
-    setCurrentView('edit');
     setSelectedProducts(new Set());
     setManagingVariationsProductId(null);
   };
 
+
+  const { currentView: editorView, editing: editingProduct, add: handleAddProduct, edit: handleEditProduct } =
+    useAdminEditor('products', products, categoriesLoading, initAdd, initEdit);
+  const currentView = editorView === 'list' ? page : editorView;
   const handleDeleteProduct = async (id: string) => {
     if (confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
       setManagingVariationsProductId(null);
@@ -295,6 +324,7 @@ const AdminDashboard: React.FC = () => {
           throw new Error(result.error || 'Failed to update product');
         }
 
+        savePacking(editingProduct.id);
         // Verify the image was saved
         if (result.data && result.data.image_url !== preparedData.image_url) {
           console.warn('⚠️ Image URL mismatch after save:', {
@@ -366,6 +396,7 @@ const AdminDashboard: React.FC = () => {
         if (!result.success) {
           throw new Error(result.error);
         }
+        savePacking(result.data.id);
         console.log('✅ Product created successfully');
 
         // Template-based Protocol Generation (FREE - No AI needed)
@@ -418,7 +449,6 @@ const AdminDashboard: React.FC = () => {
       }
 
       setCurrentView('products');
-      setEditingProduct(null);
       setManagingVariationsProductId(null);
     } catch (error) {
       console.error('❌ Error saving product:', error);
@@ -429,8 +459,7 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleCancel = () => {
-    setCurrentView(currentView === 'add' || currentView === 'edit' ? 'products' : 'dashboard');
-    setEditingProduct(null);
+    setCurrentView('products');
     setManagingVariationsProductId(null);
   };
 
@@ -542,7 +571,7 @@ const AdminDashboard: React.FC = () => {
   // Login Screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-theme-bg flex items-center justify-center px-4">
         <div className="bg-white rounded-xl shadow-lg p-6 md:p-8 w-full max-w-md border border-gray-200">
           <div className="text-center mb-6">
             <div className="mx-auto mb-4">
@@ -577,7 +606,7 @@ const AdminDashboard: React.FC = () => {
               )}
             </div>
 
-            <button type="submit" disabled={isLoggingIn} className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg disabled:opacity-60">
+            <button type="submit" disabled={isLoggingIn} className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg disabled:opacity-60">
               {isLoggingIn ? 'Checking...' : 'Access Dashboard'}
             </button>
           </form>
@@ -590,7 +619,7 @@ const AdminDashboard: React.FC = () => {
   if (mustRotate) {
     const field = 'w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-navy-900 focus:border-transparent transition-colors placeholder-gray-500';
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-theme-bg flex items-center justify-center px-4">
         <div className="bg-white rounded-xl shadow-lg p-6 md:p-8 w-full max-w-md border border-gray-200">
           <div className="text-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900 mb-1">Change admin password</h1>
@@ -615,7 +644,7 @@ const AdminDashboard: React.FC = () => {
                 value={rotateForm.confirm} onChange={(e) => setRotateForm({ ...rotateForm, confirm: e.target.value })} />
             </div>
             {rotateError && <p className="text-red-500 text-sm mb-4" role="alert">{rotateError}</p>}
-            <button type="submit" disabled={isRotating} className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold transition-all shadow-md disabled:opacity-60">
+            <button type="submit" disabled={isRotating} className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-lg font-semibold transition-all shadow-md disabled:opacity-60">
               {isRotating ? 'Saving...' : 'Change password'}
             </button>
             <button type="button" onClick={handleLogout} className="w-full mt-3 text-sm text-gray-600 hover:text-gray-900">
@@ -643,7 +672,7 @@ const AdminDashboard: React.FC = () => {
     return (
       <>
         {variationManagerModal}
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-theme-bg">
           <div className="bg-white shadow-sm border-b border-gray-200">
             <div className="max-w-6xl mx-auto px-3 sm:px-4">
               <div className="flex items-center justify-between h-12 md:h-14 gap-2">
@@ -667,7 +696,7 @@ const AdminDashboard: React.FC = () => {
                   <button
                     onClick={handleSaveProduct}
                     disabled={isProcessing}
-                    className="bg-gray-900 hover:bg-gray-800 text-white px-2 md:px-3 py-1 rounded-md transition-all flex items-center gap-1 shadow-sm hover:shadow disabled:opacity-50 text-xs"
+                    className="bg-brand-600 hover:bg-brand-700 text-white px-2 md:px-3 py-1 rounded-md transition-all flex items-center gap-1 shadow-sm hover:shadow disabled:opacity-50 text-xs"
                   >
                     <Save className="h-3 w-3" />
                     {isProcessing ? 'Saving...' : 'Save'}
@@ -963,6 +992,14 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
 
+              <section className="rounded-xl bg-brand-50 p-4 space-y-2">
+                <h3 className="font-bold">Shipping &amp; packaging</h3>
+                <p className="text-sm">Choose how this item is packed. Saved in this browser only.</p>
+                {packingTypes ? <PackingField name="Product" value={packing} types={packingTypes}
+                  onChange={value => { setPacking(value); setPackingEdited(true); }} />
+                  : <p role="alert">Browser storage unavailable.</p>}
+              </section>
+
               {/* Discount */}
               <div>
                 <h3 className="text-sm md:text-base font-bold text-gray-900 mb-2 md:mb-3 flex items-center gap-1.5">
@@ -1040,7 +1077,7 @@ const AdminDashboard: React.FC = () => {
     return (
       <>
         {variationManagerModal}
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-theme-bg">
           <div className="bg-white shadow-sm border-b border-gray-200">
             <div className="max-w-6xl mx-auto px-3 sm:px-4">
               <div className="flex items-center justify-between h-12 md:h-14">
@@ -1058,7 +1095,7 @@ const AdminDashboard: React.FC = () => {
                   <button
                     onClick={handleRefresh}
                     disabled={isRefreshing}
-                    className="bg-gray-900 hover:bg-gray-800 text-white px-2 py-1 rounded-md font-medium text-xs shadow-sm hover:shadow transition-all flex items-center gap-1 disabled:opacity-50 border border-gray-900/20"
+                    className="bg-brand-600 hover:bg-brand-700 text-white px-2 py-1 rounded-md font-medium text-xs shadow-sm hover:shadow transition-all flex items-center gap-1 disabled:opacity-50 border border-gray-900/20"
                     title="Refresh data"
                   >
                     <RefreshCw className={`h-3 w-3 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -1077,7 +1114,7 @@ const AdminDashboard: React.FC = () => {
                   )}
                   <button
                     onClick={handleAddProduct}
-                    className="bg-gray-900 hover:bg-gray-800 text-white px-2 md:px-3 py-1 rounded-md font-medium text-xs shadow-sm hover:shadow transition-all flex items-center gap-1"
+                    className="bg-brand-600 hover:bg-brand-700 text-white px-2 md:px-3 py-1 rounded-md font-medium text-xs shadow-sm hover:shadow transition-all flex items-center gap-1"
                   >
                     <Plus className="h-3 w-3" />
                     <span className="hidden sm:inline">Add New</span>
@@ -1133,7 +1170,7 @@ const AdminDashboard: React.FC = () => {
                         }}
                         disabled={isProcessing}
                         className={`p - 1.5 rounded - lg transition - all disabled: opacity - 50 disabled: cursor - not - allowed ${product.variations && product.variations.length > 0
-                          ? 'bg-gold-500 text-black hover:bg-gold-600 shadow-md cursor-pointer'
+                          ? 'bg-gold-500 text-white hover:bg-gold-600 shadow-md cursor-pointer'
                           : 'text-brand-400 hover:bg-gray-100 cursor-pointer'
                           } `}
                         title="Manage Sizes - Click to edit prices!"
@@ -1322,7 +1359,7 @@ const AdminDashboard: React.FC = () => {
   // Categories View
   if (currentView === 'categories') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <CategoryManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1331,7 +1368,7 @@ const AdminDashboard: React.FC = () => {
   // Payment Methods View
   if (currentView === 'payments') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <PaymentMethodManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1341,7 +1378,7 @@ const AdminDashboard: React.FC = () => {
   // Inventory View
   if (currentView === 'inventory') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <PeptideInventoryManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1351,7 +1388,7 @@ const AdminDashboard: React.FC = () => {
   if (currentView === 'business') {
     return (
       <BusinessDataProvider>
-        <BusinessSuite initialSection={businessSection} onBack={() => setCurrentView('dashboard')} />
+        <BusinessSuite onBack={() => setCurrentView('dashboard')} />
       </BusinessDataProvider>
     );
   }
@@ -1363,17 +1400,22 @@ const AdminDashboard: React.FC = () => {
   // Orders View
   if (currentView === 'orders') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <OrdersManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
   }
 
+  if (currentView === 'packaging') {
+    return <PackagingManager products={products} loading={loading} error={catalogError}
+      onBack={() => setCurrentView('dashboard')} />;
+  }
+
   // Shipping View
   if (currentView === 'shipping') {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <ShippingManager onBack={() => setCurrentView('dashboard')} />
+      <div className="min-h-screen bg-theme-bg">
+        <ShippingManager onPackaging={() => setCurrentView('packaging')} onBack={() => setCurrentView('dashboard')} />
       </div>
     );
   }
@@ -1381,7 +1423,7 @@ const AdminDashboard: React.FC = () => {
   // Couriers View
   if (currentView === 'couriers') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <CourierManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1394,7 +1436,7 @@ const AdminDashboard: React.FC = () => {
 
   if (currentView === 'protocols') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <ProtocolManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1403,7 +1445,7 @@ const AdminDashboard: React.FC = () => {
   // COA View
   if (currentView === 'coa') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <COAManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1412,7 +1454,7 @@ const AdminDashboard: React.FC = () => {
   // FAQ View
   if (currentView === 'faq') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <FAQManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1420,7 +1462,7 @@ const AdminDashboard: React.FC = () => {
 
   if (currentView === 'reviews') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-theme-bg">
         <ReviewsManager onBack={() => setCurrentView('dashboard')} />
       </div>
     );
@@ -1429,7 +1471,7 @@ const AdminDashboard: React.FC = () => {
   // Promo Codes View
   if (currentView === 'promo-codes') {
     return (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-theme-bg p-4">
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => setCurrentView('dashboard')}
@@ -1467,7 +1509,7 @@ const AdminDashboard: React.FC = () => {
     // OR simply assume I'll fix SiteSettingsManager later.
     // BETTER: Render it inside the dashboard layout or add a wrapper here.
     return (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-theme-bg p-4">
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => setCurrentView('dashboard')}
@@ -1494,10 +1536,7 @@ const AdminDashboard: React.FC = () => {
       <AdminHome
         stats={{ products: totalProducts, available: availableProducts, featured: featuredProducts, categories: categories.length }}
         onSelect={handleHomeSelect}
-        onOpenBusiness={(section) => {
-          setBusinessSection(section);
-          setCurrentView('business');
-        }}
+        onOpenBusiness={(section) => setCurrentView('business', { section })}
         onLogout={handleLogout}
       />
     </>

@@ -25,6 +25,50 @@ interface CheckoutProps {
 const CHECKOUT_INPUT_CLASS =
     'w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-charcoal-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all';
 
+function CommunityInvite() {
+    const dialog = React.useRef<HTMLDialogElement>(null);
+
+    React.useEffect(() => {
+        dialog.current?.showModal?.();
+    }, []);
+
+    return (
+        <dialog
+            ref={dialog}
+            aria-labelledby="community-title"
+            aria-describedby="community-description community-next-step"
+            className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-6 text-center text-charcoal-900 shadow-xl backdrop:bg-black/50"
+        >
+            <MessageCircle aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-blue-600" />
+            <h2 id="community-title" className="font-heading text-2xl font-bold">
+                Join our Messenger community
+            </h2>
+            <p id="community-description" className="mt-3 text-gray-600">
+                Get updates on tracking numbers, promos, and discounts, and join community discussions.
+            </p>
+            <p id="community-next-step" className="my-5 text-sm text-gray-600">
+                Your order is saved. Remember to send your payment screenshot on WhatsApp to finalize it.
+            </p>
+            <a
+                href="https://m.me/cm/XBFa1YwtrQyHOsYE/?send_source=cm:copy_invite_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => dialog.current?.close()}
+                className="block rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+            >
+                Join on Messenger
+            </a>
+            <button
+                type="button"
+                onClick={() => dialog.current?.close()}
+                className="mt-2 w-full rounded-xl py-3 font-semibold text-gray-700 hover:bg-gray-100"
+            >
+                Back to order details
+            </button>
+        </dialog>
+    );
+}
+
 const Checkout: React.FC<CheckoutProps> = ({ cartItems, totalPrice, onBack, clearCart }) => {
     const { paymentMethods } = usePaymentMethods();
     const { locations: shippingLocations } = useShippingLocations();
@@ -505,6 +549,7 @@ Please confirm this order. Thank you!
     if (step === 'confirmation') {
         return (
             <div className="min-h-screen bg-gradient-to-br from-white via-brand-50 to-white flex items-center justify-center px-4 py-12">
+                <CommunityInvite />
                 <div className="max-w-2xl w-full">
                     <div className="bg-white rounded shadow-clinical p-8 md:p-12 text-center border border-gray-100">
                         <div className="bg-emerald-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
@@ -1015,7 +1060,7 @@ Please confirm this order. Thank you!
                     </div>
 
                     {/* Shipping Location Selection */}
-                    <div className={`bg-white rounded shadow-clinical p-6 border border-gray-100 transition-opacity duration-300 ${!selectedCourierId ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+                    <div className={`rounded shadow-clinical p-6 border border-gray-100 transition-colors duration-300 ${!selectedCourierId ? 'bg-gray-50 pointer-events-none' : 'bg-white'}`}>
                         <h2 className="font-heading text-lg font-bold text-charcoal-900 mb-3 flex items-center gap-2">
                             Choose Shipping Region *
                         </h2>

@@ -1,50 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,900&family=Sora:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* PepperAnni × Snow Snow — Frosted-Ice · Black · Gold · Pink Sakura */
-  --theme-bg: #0c0809;
-  --theme-text: #f3e7da;
-
-  /* Primary Palette */
-  --gold: #e8c47a;
-  --gold-deep: #a9772f;
-  --crimson: #c2304a;
-  --pink: #ff6fa5;
-  --pink-deep: #d6457e;
-  --ice: #e84d7f;
-  --ice-deep: #a51f4d;
-
-  /* Onyx ink */
-  --ink: #f3e7da;
-  --ink-soft: #bfa893;
-  --ink-faint: #8a7563;
-
-  /* Frosted-glass surfaces */
-  --frost: rgba(22, 16, 18, 0.55);
-  --frost-strong: rgba(30, 20, 24, 0.74);
-  --frost-line: rgba(232, 196, 122, 0.42);
-  --glacier: #1c0709;
-  --glacier-2: #3a0c14;
-
-  /* Backgrounds */
-  --bg-top: #0c0809;
-  --bg-mid: #0f0a0c;
-  --bg-bot: #070405;
+  color-scheme: light;
+  --ice: #cd1259;
+  --ice-deep: #a60742;
+  --frost: #fff9fcf2;
+  --frost-strong: #fffffffa;
+  --glacier: #fffafd;
+  --glacier-2: #ffe6ef;
 }
 
 @layer base {
   body {
-    @apply font-sans text-charcoal-100 bg-cream antialiased leading-relaxed;
-    background-image:
-      radial-gradient(1200px 700px at 78% -8%, rgba(255, 111, 165, 0.22), transparent 58%),
-      radial-gradient(900px 600px at 6% 2%, rgba(232, 196, 122, 0.08), transparent 55%),
-      radial-gradient(700px 520px at 95% 80%, rgba(214, 69, 126, 0.14), transparent 60%),
-      linear-gradient(180deg, var(--bg-top), var(--bg-mid) 38%, var(--bg-bot));
-    background-attachment: fixed;
+    @apply font-sans text-charcoal-900 bg-cream antialiased leading-relaxed;
     min-height: 100vh;
   }
 
@@ -54,13 +26,27 @@
   h4,
   h5,
   h6 {
-    @apply font-heading font-medium text-charcoal-50 tracking-tight;
+    @apply font-heading font-medium tracking-tight;
     letter-spacing: -0.01em;
+  }
+
+  /* Headings inherit the foreground of the card or banner they sit on. */
+  input, textarea, select, option {
+    @apply bg-white text-gray-900;
+  }
+
+  input::placeholder, textarea::placeholder {
+    @apply text-gray-600 opacity-100;
+  }
+
+  /* Small chart labels need the same contrast as table captions. */
+  svg[role="img"] text {
+    @apply fill-gray-600;
   }
 
   /* Selection */
   ::selection {
-    background-color: rgba(232, 196, 122, 0.4);
+    background-color: #ffc6dd;
     color: #2a1604;
   }
 }
@@ -76,15 +62,15 @@
 
   .btn-primary:hover {
     transform: translateY(-1px);
-    background-image: linear-gradient(180deg, #ff5c95 0%, #b32a5c 100%);
+    background-image: linear-gradient(180deg, #b70c4a 0%, #b32a5c 100%);
   }
 
   .btn-secondary {
-    @apply bg-transparent text-charcoal-50 border border-gold-300/50 px-8 py-4 rounded-full font-medium text-sm tracking-wide transition-all duration-300 hover:bg-white/5 hover:border-gold-300 active:transform active:scale-[0.98];
+    @apply bg-transparent text-charcoal-900 border border-gold-300/50 px-8 py-4 rounded-full font-medium text-sm tracking-wide transition-all duration-300 hover:bg-brand-50 hover:border-gold-300 active:transform active:scale-[0.98];
   }
 
   .btn-ghost {
-    @apply bg-transparent text-brand-300 px-6 py-3 rounded-full font-medium text-sm tracking-wide transition-all duration-300 hover:bg-white/5;
+    @apply bg-transparent text-brand-600 px-6 py-3 rounded-full font-medium text-sm tracking-wide transition-all duration-300 hover:bg-brand-50;
   }
 
   /* Frosted-ice Card Styles */
@@ -99,7 +85,7 @@
   }
 
   .input-field {
-    @apply w-full px-4 py-3 bg-white/5 border border-gold-300/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder-charcoal-300 text-charcoal-50;
+    @apply w-full px-4 py-3 bg-white border border-gold-300/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder-charcoal-500 text-charcoal-900;
   }
 
   .badge {
@@ -107,16 +93,16 @@
   }
 
   .badge-primary {
-    @apply bg-brand-500/15 text-brand-200 border border-brand-400/40;
+    @apply bg-brand-500/15 text-brand-600 border border-brand-400/40;
   }
 
   .badge-accent {
-    @apply bg-white/5 text-charcoal-100 border border-gold-300/30;
+    @apply bg-white/5 text-charcoal-800 border border-gold-300/30;
   }
 
   /* Brand mark gradient text — for headings/wordmarks */
   .text-pepper-gradient {
-    background: linear-gradient(180deg, #ffd6e6 0%, #ff8fb8 45%, #e84d7f 100%);
+    background: linear-gradient(180deg, #c80a56, #970338);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -133,7 +119,7 @@
     @apply flex-1 h-px bg-gradient-to-r from-transparent via-gold-300/30 to-transparent;
   }
   .zen-divider > * {
-    @apply px-4 text-gold-300;
+    @apply px-4 text-brand-600;
   }
 }
 
@@ -186,4 +172,105 @@
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Shared holiday trim and storefront snow */
+.christmas-ribbon {
+  @apply flex items-center justify-center gap-2 text-white font-heading font-bold;
+  font-size: clamp(.7rem, 3.3vw, .95rem);
+  min-height: 36px;
+  background: repeating-linear-gradient(-45deg, white 0 7px, transparent 7px 15px)
+      left / 7% 100% no-repeat,
+    repeating-linear-gradient(-45deg, white 0 7px, transparent 7px 15px)
+      right / 7% 100% no-repeat, #c81055;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snowfall {
+    @apply fixed inset-0 pointer-events-none z-40;
+    background-image:
+      radial-gradient(circle, #ffffffde 0 2px, #ee91ae55 2.5px, transparent 3px),
+      radial-gradient(circle, #ffffffc9 0 1.5px, transparent 2.5px),
+      radial-gradient(circle, #ffacc866 0 2px, transparent 3px);
+    background-size: 137px 165px, 89px 105px, 191px 210px;
+    animation: snowfall 18s linear infinite;
+  }
+  @keyframes snowfall {
+    from { background-position: 0 0, 22px 50px, 6px 25px; }
+    to { background-position: 137px 825px, -67px 470px, 197px 655px; }
+  }
+}
+
+.holiday-logo {
+  @apply relative font-heading font-black text-brand-700;
+  font-size: clamp(1.35rem, 4vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -.05em;
+}
+.holiday-logo::before {
+  content: '';
+  position: absolute;
+  left: -.36em;
+  top: -.1em;
+  width: .78em;
+  height: .52em;
+  transform: rotate(-25deg);
+  background: linear-gradient(120deg, #ff94b9, #cd094d 75%);
+  border-radius: 90% 30% 15% 15%;
+  border-bottom: .14em solid white;
+  box-shadow: 0 2px 4px #87042f40;
+}
+.holiday-logo::after {
+  content: '';
+  position: absolute;
+  left: .12em;
+  top: -.22em;
+  width: .25em;
+  height: .25em;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #87042f40;
+}
+
+.holiday-hero {
+  @apply relative overflow-hidden rounded-3xl mx-4 sm:mx-7 mt-4;
+  background: radial-gradient(ellipse at 10% 110%, white, transparent 45%),
+    linear-gradient(115deg, #ffe1ed, #f7bfd5 60%, #ea93b0);
+}
+.holiday-copy {
+  @apply relative z-10 flex flex-col items-start justify-center;
+  padding: 2rem 5%;
+  min-height: max(365px, 37vw);
+}
+.holiday-hero h1 {
+  @apply font-black text-brand-700 my-4;
+  font-size: clamp(2.75rem, 6vw, 7rem);
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+.holiday-hero em { color: #960539; }
+.holiday-hero img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 52%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  mask-image: linear-gradient(to right, transparent, black 16%);
+}
+@media (max-width: 767px) {
+  .holiday-copy {
+    @apply items-center text-center pt-7 pb-0;
+    min-height: auto;
+  }
+  .holiday-hero h1 { font-size: clamp(2rem, 11vw, 3.5rem); }
+  .holiday-copy > div { justify-content: center; }
+  .holiday-copy .btn-primary { padding: .75rem 1rem; }
+  .holiday-hero img {
+    position: static;
+    width: 100%;
+    height: 77vw;
+    mask-image: linear-gradient(transparent, black 16%);
+  }
 }

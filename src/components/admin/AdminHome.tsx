@@ -2,7 +2,7 @@
 // suite only), Business Management shortcuts, and every tool grouped and searchable.
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ExternalLink, LogOut, Plus, ShoppingCart } from 'lucide-react';
+import { ExternalLink, LogOut, Package, Plus, ShoppingCart } from 'lucide-react';
 import { MONTHS, WEEKDAYS } from '../../lib/business/dateRanges';
 import { manilaParts } from '../../../supabase/functions/_shared/salesCore';
 import { BusinessDataProvider } from '../business/BusinessDataContext';
@@ -105,6 +105,9 @@ export function AdminHome({ stats, onSelect, onOpenBusiness, onLogout }: Props) 
               <h1 id="admin-welcome" className="font-heading text-3xl font-bold text-gray-900 sm:text-4xl">{hello}</h1>
             </div>
             <div className="flex flex-wrap gap-2">
+              <ActionButton onClick={() => onSelect('packaging')}>
+                <Package className="h-4 w-4" aria-hidden /> Packaging
+              </ActionButton>
               <ActionButton onClick={() => onSelect('orders')}>
                 <ShoppingCart className="h-4 w-4" aria-hidden /> Orders
               </ActionButton>

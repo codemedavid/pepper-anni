@@ -1,3 +1,4 @@
+import { useAdminEditor } from './admin/useAdminRoute';
 import React, { useState } from 'react';
 import { Plus, Edit, Trash2, Save, X, ArrowLeft, CreditCard } from 'lucide-react';
 import { usePaymentMethods, PaymentMethod } from '../hooks/usePaymentMethods';
@@ -8,9 +9,7 @@ interface PaymentMethodManagerProps {
 }
 
 const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) => {
-  const { paymentMethods, addPaymentMethod, updatePaymentMethod, deletePaymentMethod } = usePaymentMethods({ includeInactive: true });
-  const [currentView, setCurrentView] = useState<'list' | 'add' | 'edit'>('list');
-  const [editingMethod, setEditingMethod] = useState<PaymentMethod | null>(null);
+  const { paymentMethods, loading, addPaymentMethod, updatePaymentMethod, deletePaymentMethod } = usePaymentMethods({ includeInactive: true });
   const [formData, setFormData] = useState({
     id: '',
     name: '',
@@ -22,7 +21,7 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
   });
 
 
-  const handleAddMethod = () => {
+  const initAdd = () => {
     const nextSortOrder = Math.max(...paymentMethods.map(m => m.sort_order), 0) + 1;
     setFormData({
       id: '',
@@ -33,11 +32,9 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
       active: true,
       sort_order: nextSortOrder
     });
-    setCurrentView('add');
   };
 
-  const handleEditMethod = (method: PaymentMethod) => {
-    setEditingMethod(method);
+  const initEdit = (method: PaymentMethod) => {
     setFormData({
       id: method.id,
       name: method.name,
@@ -47,9 +44,11 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
       active: method.active,
       sort_order: method.sort_order
     });
-    setCurrentView('edit');
   };
 
+
+  const { currentView, close, editing: editingMethod, add: handleAddMethod, edit: handleEditMethod } =
+    useAdminEditor('payments', paymentMethods, loading, initAdd, initEdit);
   const handleDeleteMethod = async (id: string) => {
     if (confirm('Are you sure you want to delete this payment method?')) {
       try {
@@ -94,8 +93,7 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
       }
 
       console.log('✅ Payment method saved successfully');
-      setCurrentView('list');
-      setEditingMethod(null);
+      close();
     } catch (error) {
       console.error('❌ Error saving payment method:', error);
       alert(error instanceof Error ? error.message : 'Failed to save payment method');
@@ -103,8 +101,7 @@ const PaymentMethodManager: React.FC<PaymentMethodManagerProps> = ({ onBack }) =
   };
 
   const handleCancel = () => {
-    setCurrentView('list');
-    setEditingMethod(null);
+    close();
   };
 
   const handleNameChange = (name: string) => {

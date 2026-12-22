@@ -4,9 +4,10 @@ import { useShippingLocationsAdmin, ShippingLocation } from '../hooks/useShippin
 
 interface ShippingManagerProps {
     onBack: () => void;
+    onPackaging: () => void;
 }
 
-const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack }) => {
+const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack, onPackaging }) => {
     const { locations, loading, error, updateLocation, addLocation, deleteLocation } = useShippingLocationsAdmin();
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editFee, setEditFee] = useState<number>(0);
@@ -98,7 +99,7 @@ const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack }) => {
                         </div>
                         <button
                             onClick={() => setIsAdding(true)}
-                            className="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-black px-3 py-1.5 rounded-md font-medium text-xs shadow-sm flex items-center gap-1"
+                            className="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white px-3 py-1.5 rounded-md font-medium text-xs shadow-sm flex items-center gap-1"
                         >
                             <Plus className="w-3 h-3" />
                             Add New
@@ -108,6 +109,15 @@ const ShippingManager: React.FC<ShippingManagerProps> = ({ onBack }) => {
             </div>
 
             <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-white p-4">
+                    <div>
+                        <h2 className="font-semibold text-gray-900">Product Packaging</h2>
+                        <p className="text-sm text-gray-600">Set what fits in a pouch or box and test J&amp;T fees.</p>
+                    </div>
+                    <button type="button" onClick={onPackaging} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+                        Open packaging
+                    </button>
+                </div>
                 {/* Error Messages */}
                 {(error || saveError) && (
                     <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2">

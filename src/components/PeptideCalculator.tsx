@@ -109,7 +109,7 @@ const PeptideCalculator: React.FC = () => {
                     <div className="grid md:grid-cols-2 gap-8 items-start">
                         {/* Calculator Card */}
                         <div className="bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden">
-                            <div className="bg-navy-900 px-6 py-4 border-b border-navy-800">
+                            <div className="bg-brand-600 px-6 py-4 border-b border-navy-800">
                                 <h2 className="text-white font-medium flex items-center gap-2">
                                     <Calculator className="w-5 h-5 opacity-80" />
                                     Calculator Input
@@ -165,7 +165,7 @@ const PeptideCalculator: React.FC = () => {
                                 {/* Water Added */}
                                 <div className="space-y-2">
                                     <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-                                        <Droplets className="w-4 h-4 text-blue-500" />
+                                        <Droplets className="w-4 h-4 text-brand-500" />
                                         Bacteriostatic Water Added
                                     </label>
                                     <div className="relative">
@@ -207,7 +207,7 @@ const PeptideCalculator: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setSelectedUnit('mg')}
                                                 className={`px-4 py-3 border rounded-lg font-medium transition-all text-sm ${selectedUnit === 'mg'
-                                                    ? 'bg-navy-900 text-white border-navy-900'
+                                                    ? 'bg-brand-600 text-white border-navy-900'
                                                     : 'bg-white text-gray-700 border-gray-200 hover:border-navy-900'
                                                     }`}
                                             >
@@ -217,7 +217,7 @@ const PeptideCalculator: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setSelectedUnit('mcg')}
                                                 className={`px-4 py-3 border rounded-lg font-medium transition-all text-sm ${selectedUnit === 'mcg'
-                                                    ? 'bg-navy-900 text-white border-navy-900'
+                                                    ? 'bg-brand-600 text-white border-navy-900'
                                                     : 'bg-white text-gray-700 border-gray-200 hover:border-navy-900'
                                                     }`}
                                             >
@@ -240,12 +240,12 @@ const PeptideCalculator: React.FC = () => {
                         </div>
 
                         {/* Results Card */}
-                        <div className={`bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden transition-all duration-300 ${resultUnits !== null ? 'opacity-100 translate-y-0' : 'opacity-50 translate-y-4'}`}>
-                            <div className="px-6 py-8 bg-gradient-to-r from-blue-600 to-blue-700">
+                        <div className={`bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden transition-all duration-300 ${resultUnits !== null ? 'opacity-100 translate-y-0' : 'translate-y-4'}`}>
+                            <div className="px-6 py-8 bg-gradient-to-r from-brand-600 to-brand-700">
                                 <div className="text-center text-white">
                                     <p className="text-5xl md:text-6xl font-black mb-2">{resultUnits || '0'}</p>
                                     <p className="text-lg font-medium opacity-90">Units</p>
-                                    <p className="text-sm opacity-75 mt-1">Draw to this mark on your {selectedSyringe.name}</p>
+                                    <p className="text-sm mt-1">Draw to this mark on your {selectedSyringe.name}</p>
                                 </div>
                             </div>
 
@@ -402,18 +402,18 @@ const PeptideCalculator: React.FC = () => {
                                     <div className="text-center text-gray-400 py-10">
                                         <Calculator className="w-16 h-16 mx-auto mb-4 opacity-20" />
                                         <p className="text-lg">Enter values to see results</p>
-                                        <p className="text-sm opacity-60 mt-1">Fill in all fields on the left</p>
+                                        <p className="text-sm text-gray-600 mt-1">Fill in all fields on the left</p>
                                     </div>
                                 )}
                             </div>
                         </div>
                     </div>
 
-                    <div className="mt-12 p-6 bg-blue-50 rounded-xl border border-blue-100 animate-fadeIn">
+                    <div className="mt-12 p-6 bg-brand-50 rounded-xl border border-brand-100 animate-fadeIn">
                         <h3 className="font-bold text-navy-900 mb-2 flex items-center gap-2">
-                            <span className="bg-blue-100 p-1 rounded">ℹ️</span> Disclaimer
+                            <span className="bg-brand-100 p-1 rounded">ℹ️</span> Disclaimer
                         </h3>
-                        <p className="text-sm text-blue-800 leading-relaxed">
+                        <p className="text-sm text-brand-800 leading-relaxed">
                             This calculator is for educational and informational purposes only. It is not intended to be a substitute for professional medical advice, diagnosis, or treatment. Always verify calculations and consult with a qualified healthcare provider before administering any medication or peptide.
                         </p>
                     </div>

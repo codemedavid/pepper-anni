@@ -139,7 +139,7 @@ const VariationManager: React.FC<VariationManagerProps> = ({ product, onClose, o
                 <Package className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0" />
                 <span className="truncate">Manage Size Variations</span>
               </h2>
-              <p className="text-gray-500 mt-1 text-sm sm:text-base truncate">Product: {product.name}</p>
+              <p className="text-gray-100 mt-1 text-sm sm:text-base truncate">Product: {product.name}</p>
               <p className="text-gray-100 text-xs sm:text-sm mt-2 bg-gray-800 px-3 py-1.5 rounded-lg inline-block">
                 💡 <strong>These prices</strong> are what customers see!
               </p>

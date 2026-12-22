@@ -1,3 +1,27 @@
+const plum = {
+  DEFAULT: '#40132a',
+  50: '#fff3f8',
+  100: '#ffe0ed',
+  200: '#f7bdcf',
+  300: '#dc7c9c',
+  400: '#98556f',
+  500: '#81465f',
+  600: '#74324e',
+  700: '#632641',
+  800: '#511831',
+  900: '#40132a',
+};
+
+// Separate readable foregrounds and solid actions from decorative tints and borders.
+const actionColors = ({ theme }) => {
+  const colors = theme('colors');
+  const actions = { brand: { 400: colors.brand[500] } };
+  for (const name of ['red', 'rose', 'green', 'emerald', 'teal', 'sky', 'orange']) {
+    actions[name] = { 400: colors[name][700], 500: colors[name][700], 600: colors[name][800] };
+  }
+  return actions;
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -7,102 +31,68 @@ export default {
   theme: {
     extend: {
       colors: {
-        // PepperAnni × Snow Snow — Frosted-Ice · Black · Gold · Pink Sakura
-        'theme-bg': '#0c0809',
-        'theme-text': '#f3e7da',
-
-        // Primary Palette — Pink / Sakura crimson (the "ice" action color)
+        'theme-bg': '#fff4f8',
+        'theme-text': '#40132a',
+        'theme-primary': '#960539',
+        'theme-secondary': '#632641',
+        'cool-gray': '#fff4f8',
+        'clinical-blue': '#ffe2ed',
         'brand': {
-          DEFAULT: '#e84d7f',
-          50: '#fff0f6',
-          100: '#ffd9e7',
-          200: '#ffa6c9',
-          300: '#ff6fa5',
-          400: '#f774a8',
-          500: '#e84d7f',
-          600: '#d6457e',
-          700: '#a51f4d',
-          800: '#7a1a3c',
-          900: '#4d0f1c',
+          DEFAULT: '#c81055',
+          50: '#fff1f6',
+          100: '#ffdae9',
+          200: '#ffafce',
+          300: '#ff84ae',
+          400: '#ec477f',
+          500: '#c81055',
+          600: '#ad0845',
+          700: '#960539',
+          800: '#790735',
+          900: '#59092e',
         },
-
-        // Secondary & Neutral — Warm near-black "onyx" (light ink → black surfaces)
-        // Kept 50→900 light-to-dark so existing utility usage stays semantic.
-        'charcoal': {
-          DEFAULT: '#0c0809',
-          50: '#f3e7da',
-          100: '#e7d6c6',
-          200: '#bfa893',
-          300: '#8a7563',
-          400: '#5c4c40',
-          500: '#3a2c28',
-          600: '#241a18',
-          700: '#160f0e',
-          800: '#0f0a0c',
-          900: '#070405',
-        },
-
-        // Dark surfaces / primary text — aliased to the onyx palette so the many
-        // `navy-*` utility classes across the app render in the new theme.
-        'navy': {
-          DEFAULT: '#070405',
-          50: '#f3e7da',
-          100: '#e7d6c6',
-          200: '#bfa893',
-          300: '#8a7563',
-          400: '#5c4c40',
-          500: '#3a2c28',
-          600: '#241a18',
-          700: '#160f0e',
-          800: '#0f0a0c',
-          900: '#070405',
-        },
-
-        // Gold accent — Snow Snow gold, used for icons, hairlines and highlights.
-        'gold': {
-          DEFAULT: '#e8c47a',
-          50: '#fcf6e9',
-          100: '#f7eccf',
-          200: '#f0d695',
-          300: '#e8c47a',
-          400: '#d9ad57',
-          500: '#c79b3f',
-          600: '#a9772f',
-          700: '#875f26',
-          800: '#6b4b20',
-          900: '#573e1c',
-        },
-
-        // Backgrounds & Accents
-        'cream': '#0c0809',
-        'blush-light': '#ffd9e7',
-        'warm-white': '#140d10',
-        'sage-mist': '#ffa6c9',
-        'navy-deep': '#070405',
-        // Frosted-glass surface helpers
-        'frost': 'rgba(22,16,18,0.55)',
-        'frost-strong': 'rgba(30,20,24,0.74)',
-        'glacier': '#1c0709',
-        'glacier-2': '#3a0c14',
+        charcoal: plum,
+        navy: plum,
+        gold: plum,
+        cream: '#fff7fa',
+        'blush-light': '#ffe4ed',
+        'warm-white': '#fffafb',
+        'sage-mist': '#ffafce',
+        'navy-deep': '#530c2c',
+        frost: 'rgba(255,250,252,0.92)',
+        'frost-strong': 'rgba(255,255,255,0.97)',
+        glacier: '#fffafd',
+        'glacier-2': '#ffe6ef',
       },
+      textColor: ({ theme }) => {
+        const colors = theme('colors');
+        const ink = {
+          gray: { 400: colors.gray[600], 500: colors.gray[600] },
+          charcoal: { 400: plum[500] },
+          brand: { 400: colors.brand[600], 500: colors.brand[600] },
+        };
+        for (const name of ['red', 'rose', 'green', 'emerald', 'teal', 'sky', 'orange', 'amber', 'blue', 'cyan', 'pink']) {
+          ink[name] = { 500: colors[name][700], 600: colors[name][800] };
+        }
+        return ink;
+      },
+      backgroundColor: actionColors,
+      gradientColorStops: actionColors,
+      placeholderColor: ({ theme }) => ({
+        gray: { 400: theme('colors.gray.600'), 500: theme('colors.gray.600') },
+      }),
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        heading: ['"Shippori Mincho B1"', '"Sora"', 'serif'],
+        heading: ['Fraunces', 'Georgia', 'serif'],
         serif: ['"Shippori Mincho B1"', '"Sora"', 'serif'],
         display: ['"Sora"', 'system-ui', 'sans-serif'],
         jp: ['"Shippori Mincho B1"', '"Sora"', 'serif'],
       },
       boxShadow: {
-        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.25)',
-        'DEFAULT': '0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px 0 rgba(0, 0, 0, 0.3)',
-        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.3)',
-        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.35)',
-        // Frosted-ice card shadows
-        'soft': '0 16px 40px -22px rgba(0, 0, 0, 0.7)',
-        'luxury': '0 24px 54px -24px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(232,196,122,0.2) inset',
-        'frost': '0 24px 54px -24px rgba(0,0,0,0.72), 0 1px 0 rgba(232,196,122,0.2) inset',
-        'glow': '0 0 0 1px rgba(232,196,122,0.45), 0 16px 40px -14px rgba(255,111,165,0.55)',
+        soft: '0 6px 20px rgba(157, 8, 65, .08)',
+        luxury: '0 12px 30px rgba(157, 8, 65, .15)',
+        frost: '0 4px 18px rgba(157, 8, 65, .07)',
+        glow: '0 6px 18px rgba(200, 16, 85, .2)',
       },
       borderRadius: {
         'none': '0',

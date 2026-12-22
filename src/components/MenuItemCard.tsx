@@ -48,7 +48,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
     value.toLocaleString('en-PH', { minimumFractionDigits: 0 });
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gold-300/30 bg-charcoal-800/60 backdrop-blur-md transition-all duration-300 hover:border-gold-300/60 hover:shadow-luxury hover:-translate-y-1.5">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gold-300/30 bg-white backdrop-blur-md transition-all duration-300 hover:border-gold-300/60 hover:shadow-luxury hover:-translate-y-1.5">
       {/* Click overlay for product details */}
       <div
         onClick={() => onProductClick?.(product)}
@@ -57,7 +57,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
       />
 
       {/* Product Image */}
-      <div className="relative h-32 overflow-hidden bg-gradient-to-b from-charcoal-700 to-charcoal-900 sm:h-48">
+      <div className="relative h-32 overflow-hidden bg-gradient-to-b from-brand-100 to-brand-50 sm:h-48">
         {product.image_url && !imageError ? (
           <img
             src={product.image_url}
@@ -66,7 +66,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
             onError={() => setImageError(true)}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-brand-200">
+          <div className="flex h-full w-full items-center justify-center text-brand-600">
             <Package className="h-12 w-12 opacity-60" strokeWidth={1.25} />
           </div>
         )}
@@ -81,7 +81,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
         {/* Stock Status Overlay */}
         {isUnavailable && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/75 backdrop-blur-[2px]">
-            <span className="rounded-full border border-gold-300/30 bg-charcoal-800 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-charcoal-200">
+            <span className="rounded-full border border-gold-300/30 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-charcoal-700">
               {!product.available ? 'Unavailable' : 'Out of Stock'}
             </span>
           </div>
@@ -92,7 +92,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
       <div className="flex flex-1 flex-col p-3.5 sm:p-5">
         <h3
           onClick={() => onProductClick?.(product)}
-          className="relative z-20 mb-2 line-clamp-2 cursor-pointer font-heading text-base font-semibold leading-tight tracking-tight text-charcoal-50 transition-colors group-hover:text-brand-300 sm:text-xl"
+          className="relative z-20 mb-2 line-clamp-2 cursor-pointer font-heading text-base font-semibold leading-tight tracking-tight text-charcoal-900 transition-colors group-hover:text-brand-600 sm:text-xl"
           title="View details"
         >
           {product.name}
@@ -116,8 +116,8 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
                     isSelected
                       ? 'border-transparent bg-brand-500 text-white'
                       : isOutOfStock
-                        ? 'cursor-not-allowed border-charcoal-600 bg-charcoal-700 text-charcoal-400 line-through'
-                        : 'border-gold-300/30 bg-white/5 text-charcoal-200 hover:border-brand-300'
+                        ? 'cursor-not-allowed border-charcoal-600 bg-brand-50 text-charcoal-400 line-through'
+                        : 'border-gold-300/30 bg-white/5 text-charcoal-700 hover:border-brand-300'
                   }`}
                 >
                   {variation.name}
@@ -125,7 +125,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
               );
             })}
             {product.variations.length > 2 && (
-              <span className="self-center text-[10px] font-medium text-charcoal-300">
+              <span className="self-center text-[10px] font-medium text-charcoal-500">
                 +{product.variations.length - 2}
               </span>
             )}
@@ -140,11 +140,11 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
           className="relative z-20 mb-3 flex w-fit cursor-pointer items-baseline gap-2"
           title="View details"
         >
-          <span className="font-heading text-xl font-semibold tracking-tight text-charcoal-50 sm:text-2xl">
+          <span className="font-heading text-xl font-semibold tracking-tight text-charcoal-900 sm:text-2xl">
             ₱{formatPrice(currentPrice)}
           </span>
           {hasDiscount && (
-            <span className="text-[11px] text-charcoal-300 line-through sm:text-xs">
+            <span className="text-[11px] text-charcoal-500 line-through sm:text-xs">
               ₱{formatPrice(originalPrice)}
             </span>
           )}

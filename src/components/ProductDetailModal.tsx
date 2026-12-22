@@ -120,7 +120,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClos
             <h2 className="font-heading text-base sm:text-xl md:text-2xl lg:text-3xl font-bold mb-1.5 sm:mb-2 text-charcoal-900 tracking-tight">{product.name}</h2>
             <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-wrap">
               {showPurity && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-emerald-600/20 border border-emerald-600/30 text-emerald-600">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-800">
                   <Sparkles className="w-3 h-3 mr-1" />
                   {product.purity_percentage}% Pure
                 </span>
@@ -131,7 +131,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClos
                 </span>
               )}
               {hasDiscount && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-emerald-600/20 border border-emerald-600/30 text-emerald-100">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-800">
                   Sale
                 </span>
               )}
@@ -276,7 +276,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClos
                                 ? 'border-brand-500 bg-brand-50 text-charcoal-900 ring-1 ring-brand-500'
                                 : 'border-gray-200 hover:border-brand-300 text-gray-700 bg-white'
                               }
-                                ${isOutOfStock ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''}
+                                ${isOutOfStock ? 'cursor-not-allowed bg-gray-50' : ''}
                               `}
                           >
                             <div className="font-bold">{variation.name}</div>

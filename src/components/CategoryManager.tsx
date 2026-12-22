@@ -1,3 +1,4 @@
+import { useAdminEditor } from './admin/useAdminRoute';
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Save, X, ArrowLeft, GripVertical, Package } from 'lucide-react';
 import { useCategories, Category } from '../hooks/useCategories';
@@ -8,9 +9,7 @@ interface CategoryManagerProps {
 }
 
 const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
-  const { categories, addCategory, updateCategory, deleteCategory } = useCategories({ includeInactive: true });
-  const [currentView, setCurrentView] = useState<'list' | 'add' | 'edit'>('list');
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const { categories, loading, addCategory, updateCategory, deleteCategory } = useCategories({ includeInactive: true });
   const [categoryProductCounts, setCategoryProductCounts] = useState<Record<string, number>>({});
   const [formData, setFormData] = useState({
     id: '',
@@ -47,7 +46,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
     }
   }, [categories]);
 
-  const handleAddCategory = () => {
+  const initAdd = () => {
     const nextSortOrder = Math.max(...categories.map(c => c.sort_order), 0) + 1;
     setFormData({
       id: '',
@@ -56,11 +55,9 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
       sort_order: nextSortOrder,
       active: true
     });
-    setCurrentView('add');
   };
 
-  const handleEditCategory = (category: Category) => {
-    setEditingCategory(category);
+  const initEdit = (category: Category) => {
     setFormData({
       id: category.id,
       name: category.name,
@@ -68,9 +65,11 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
       sort_order: category.sort_order,
       active: category.active
     });
-    setCurrentView('edit');
   };
 
+
+  const { currentView, close, editing: editingCategory, add: handleAddCategory, edit: handleEditCategory } =
+    useAdminEditor('categories', categories, loading, initAdd, initEdit);
   const handleDeleteCategory = async (id: string) => {
     if (confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
       try {
@@ -100,16 +99,14 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
       } else {
         await addCategory(formData);
       }
-      setCurrentView('list');
-      setEditingCategory(null);
+      close();
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Failed to save category');
     }
   };
 
   const handleCancel = () => {
-    setCurrentView('list');
-    setEditingCategory(null);
+    close();
   };
 
   const generateIdFromName = (name: string) => {
@@ -283,7 +280,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ onBack }) => {
             </div>
             <button
               onClick={handleAddCategory}
-              className="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-black px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg transition-all flex items-center gap-1.5 sm:gap-2 shadow-md hover:shadow-lg text-xs sm:text-sm font-bold active:scale-95 flex-shrink-0 border border-gold-700"
+              className="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg transition-all flex items-center gap-1.5 sm:gap-2 shadow-md hover:shadow-lg text-xs sm:text-sm font-bold active:scale-95 flex-shrink-0 border border-gold-700"
             >
               <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>Add Category</span>

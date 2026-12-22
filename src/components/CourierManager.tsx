@@ -1,3 +1,4 @@
+import { useAdminEditor } from './admin/useAdminRoute';
 import React, { useState } from 'react';
 import { Plus, Edit, Trash2, Save, X, ArrowLeft, Truck, Link } from 'lucide-react';
 import { useCouriers, Courier } from '../hooks/useCouriers';
@@ -8,8 +9,6 @@ interface CourierManagerProps {
 
 const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
     const { couriers, loading, addCourier, updateCourier, deleteCourier } = useCouriers();
-    const [currentView, setCurrentView] = useState<'list' | 'add' | 'edit'>('list');
-    const [editingCourier, setEditingCourier] = useState<Courier | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
@@ -19,7 +18,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
         sort_order: 0
     });
 
-    const handleAddCourier = () => {
+    const initAdd = () => {
         const nextSortOrder = Math.max(...couriers.map(c => c.sort_order), 0) + 1;
         setFormData({
             name: '',
@@ -28,11 +27,9 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
             is_active: true,
             sort_order: nextSortOrder
         });
-        setCurrentView('add');
     };
 
-    const handleEditCourier = (courier: Courier) => {
-        setEditingCourier(courier);
+    const initEdit = (courier: Courier) => {
         setFormData({
             name: courier.name,
             code: courier.code,
@@ -40,9 +37,11 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
             is_active: courier.is_active,
             sort_order: courier.sort_order
         });
-        setCurrentView('edit');
     };
 
+
+    const { currentView, close, editing: editingCourier, add: handleAddCourier, edit: handleEditCourier } =
+      useAdminEditor('couriers', couriers, loading, initAdd, initEdit);
     const handleDeleteCourier = async (id: string) => {
         if (confirm('Are you sure you want to delete this courier?')) {
             try {
@@ -85,8 +84,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
             } else {
                 await addCourier(formData);
             }
-            setCurrentView('list');
-            setEditingCourier(null);
+            close();
         } catch (error) {
             alert(error instanceof Error ? error.message : 'Failed to save courier');
         } finally {
@@ -95,8 +93,7 @@ const CourierManager: React.FC<CourierManagerProps> = ({ onBack }) => {
     };
 
     const handleCancel = () => {
-        setCurrentView('list');
-        setEditingCourier(null);
+        close();
     };
 
     if (loading) {

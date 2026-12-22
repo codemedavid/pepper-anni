@@ -35,14 +35,14 @@ const FAQ: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen bg-theme-bg flex items-center justify-center">
                 <div className="animate-spin w-8 h-8 border-2 border-navy-900 border-t-transparent rounded-full" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-theme-bg">
             {/* Header */}
             <div className="bg-white border-b-4 border-navy-900 sticky top-0 z-10 shadow-sm">
                 <div className="container mx-auto px-4 py-4">
@@ -67,7 +67,7 @@ const FAQ: React.FC = () => {
                     <button
                         onClick={() => setActiveCategory(null)}
                         className={`px-6 py-2.5 rounded-full text-sm font-bold transition-all border shadow-sm ${activeCategory === null
-                            ? 'bg-navy-900 text-black border-navy-900 shadow-md transform scale-105'
+                            ? 'bg-brand-600 text-white border-navy-900 shadow-md transform scale-105'
                             : 'bg-white text-black border-navy-900 hover:bg-navy-50'
                             }`}
                     >
@@ -78,7 +78,7 @@ const FAQ: React.FC = () => {
                             key={category}
                             onClick={() => setActiveCategory(category)}
                             className={`px-4 py-2.5 rounded-full text-xs md:text-sm font-bold transition-all flex items-center gap-2 border shadow-sm ${activeCategory === category
-                                ? 'bg-navy-900 text-white border-navy-900 shadow-md transform scale-105'
+                                ? 'bg-brand-600 text-white border-navy-900 shadow-md transform scale-105'
                                 : 'bg-white text-black border-navy-900 hover:bg-navy-50 hover:text-black'
                                 }`}
                         >
@@ -147,7 +147,7 @@ const FAQ: React.FC = () => {
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <a
                             href={viberUrl}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#7360f2] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-all shadow-md hover:shadow-lg"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-violet-800 text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-all shadow-md hover:shadow-lg"
                         >
                             <MessageCircle className="w-5 h-5" />
                             Message us on Viber
@@ -156,7 +156,7 @@ const FAQ: React.FC = () => {
                             href={whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-all shadow-md hover:shadow-lg"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-green-800 text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-all shadow-md hover:shadow-lg"
                         >
                             <MessageCircle className="w-5 h-5" />
                             Message us on WhatsApp

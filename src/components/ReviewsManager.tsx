@@ -391,7 +391,7 @@ const ReviewsManager: React.FC<ReviewsManagerProps> = ({ onBack }) => {
                     {reviews.map((r) => (
                         <div
                             key={r.id}
-                            className={`bg-white border rounded-2xl p-5 shadow-sm transition-all ${r.is_active ? 'border-gray-200' : 'border-gray-200 opacity-60'
+                            className={`bg-white border rounded-2xl p-5 shadow-sm transition-all ${r.is_active ? 'border-gray-200' : 'border-gray-300 border-dashed'
                                 }`}
                         >
                             <div className="flex items-start justify-between gap-3 mb-3">

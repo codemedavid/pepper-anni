@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 // Smoke test: every Business Management section renders against realistic (synthetic) data without
 // crashing, and the key numbers flow through from orders to the screen.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -64,7 +65,7 @@ vi.mock('../../lib/business/businessApi', async (importOriginal) => {
 const renderSuite = () =>
   render(
     <BusinessDataProvider>
-      <BusinessSuite onBack={vi.fn()} />
+      <MemoryRouter><BusinessSuite onBack={vi.fn()} /></MemoryRouter>
     </BusinessDataProvider>,
   );
 

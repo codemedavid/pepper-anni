@@ -23,7 +23,7 @@ const Cart: React.FC<CartProps> = ({
 }) => {
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-4 py-12">
+      <div className="min-h-screen bg-theme-bg flex items-center justify-center px-4 py-12">
         <div className="text-center max-w-md">
           <div className="bg-white rounded-3xl p-12 border border-gray-100 shadow-clinical">
             <div className="bg-clinical-blue w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -53,7 +53,7 @@ const Cart: React.FC<CartProps> = ({
   const finalTotal = totalPrice;
 
   return (
-    <div className="min-h-screen bg-white py-6 md:py-8">
+    <div className="min-h-screen bg-theme-bg py-6 md:py-8">
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
@@ -101,7 +101,7 @@ const Cart: React.FC<CartProps> = ({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-charcoal-200 font-bold text-2xl bg-clinical-blue/30">
+                      <div className="w-full h-full flex items-center justify-center text-charcoal-700 font-bold text-2xl bg-clinical-blue/30">
                         {item.product.name.charAt(0)}
                       </div>
                     )}

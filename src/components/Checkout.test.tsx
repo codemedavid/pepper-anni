@@ -7,6 +7,7 @@ import type { CartItem, Product, ProductVariation } from '../types';
 // Mock posthog
 vi.mock('../lib/posthog', () => ({
   default: { capture: vi.fn() },
+  identifyUser: vi.fn(),
 }));
 
 // Mock hooks
@@ -224,6 +225,41 @@ describe('Checkout', () => {
         expect(screen.getByText(/Provincial/)).toBeInTheDocument();
       });
     });
+  });
+
+  it('offers Messenger after checkout and lets customers return to WhatsApp instructions', async () => {
+    const user = userEvent.setup();
+    // jsdom lacks the native dialog methods.
+    const prototype = HTMLDialogElement.prototype;
+    const original = Object.getOwnPropertyDescriptors(prototype);
+    prototype.showModal = function () { this.open = true; };
+    prototype.close = function () { this.open = false; };
+    try {
+      localStorage.setItem('zellor_customer_details', JSON.stringify({
+        fullName: 'Juan Dela Cruz', email: 'juan@example.com', phone: '09123456789',
+        address: '123 Main St', barangay: 'Central', city: 'Manila', state: 'Metro Manila',
+        zipCode: '1000', selectedCourierId: 'cour-1', shippingLocation: 'lbc_metro',
+      }));
+      const { container } = render(<Checkout {...defaultProps} />);
+      await user.click(screen.getByText('Proceed to Payment'));
+      await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!,
+        new File(['proof'], 'proof.png', { type: 'image/png' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      await user.click(screen.getByText('Complete Order'));
+
+      expect(await screen.findByRole('dialog', { name: /Messenger community/i })).toBeVisible();
+      const link = screen.getByRole('link', { name: 'Join on Messenger' });
+      expect(link).toHaveAttribute('href', 'https://m.me/cm/XBFa1YwtrQyHOsYE/?send_source=cm:copy_invite_link');
+      expect(link).toHaveAttribute('target', '_blank');
+      await user.click(screen.getByText('Back to order details'));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByText('Open WhatsApp & Send')).toBeVisible();
+    } finally {
+      localStorage.removeItem('zellor_customer_details');
+      Reflect.deleteProperty(prototype, 'showModal');
+      Reflect.deleteProperty(prototype, 'close');
+      Object.defineProperties(prototype, original);
+    }
   });
 
   // --- Promo Code ---

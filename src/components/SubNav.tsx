@@ -22,7 +22,7 @@ const SubNav: React.FC<SubNavProps> = ({ selectedCategory, onCategoryClick }) =>
     }
 
     return (
-        <nav className="sticky top-[64px] md:top-[80px] lg:top-[88px] z-40 px-4 sm:px-7 mt-3.5">
+        <nav className="sticky top-[69px] xl:top-[81px] z-40 px-4 sm:px-7 mt-3.5">
             <div
                 className="flex items-center gap-2.5 overflow-x-auto scrollbar-hide rounded-[18px] border border-gold-300/40 bg-frost p-2.5 backdrop-blur-md shadow-soft snap-x snap-mandatory"
             >
@@ -38,7 +38,7 @@ const SubNav: React.FC<SubNavProps> = ({ selectedCategory, onCategoryClick }) =>
                   transition-all duration-200 text-xs sm:text-[14.5px]
                   ${isSelected
                                     ? 'text-white shadow-glow border border-white/30'
-                                    : 'text-charcoal-200 hover:text-charcoal-50 hover:bg-white/5 border border-transparent'
+                                    : 'text-charcoal-700 hover:text-charcoal-900 hover:bg-brand-50 border border-transparent'
                                 }
                 `}
                             style={

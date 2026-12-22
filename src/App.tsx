@@ -13,7 +13,7 @@ import Checkout from './components/Checkout';
 import FloatingCartButton from './components/FloatingCartButton';
 import Footer from './components/Footer';
 import LoadingSpinner from './components/LoadingSpinner';
-import SnowCanvas from './components/SnowCanvas';
+import ChristmasRibbon from './components/ChristmasRibbon';
 
 // Lazy load route components
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
@@ -60,14 +60,11 @@ function MainApp() {
             <PromoPopup />
             <TikTokPopup />
 
-            {currentView === 'menu' && (
-                <SubNav selectedCategory={selectedCategory} onCategoryClick={handleCategoryClick} />
-            )}
-
             <main className="flex-grow">
                 {currentView === 'menu' && (
                     <Menu
                         menuItems={filteredProducts}
+                        categories={<SubNav selectedCategory={selectedCategory} onCategoryClick={handleCategoryClick} />}
                         addToCart={cart.addToCart}
                         cartItems={cart.cartItems}
                         updateQuantity={cart.updateQuantity}
@@ -125,18 +122,12 @@ function PostHogPageviewTracker() {
     return null;
 }
 
-/** Decorative falling petals on the storefront only: in the admin they drift over text and data. */
-function StorefrontPetals() {
-    const { pathname } = useLocation();
-    return pathname.startsWith('/admin') ? null : <SnowCanvas />;
-}
-
 function App() {
     //   const { coaPageEnabled } = useCOAPageSetting();
 
     return (
         <Router>
-            <StorefrontPetals />
+            <ChristmasRibbon />
             <PostHogPageviewTracker />
             <Suspense fallback={<LoadingSpinner />}>
                 <Routes>

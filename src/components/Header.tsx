@@ -12,81 +12,69 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
   return (
     <>
-      <header className="sticky top-0 z-50 pt-3.5">
+      <header className="sticky top-0 z-50">
         <div
-          className="mx-4 sm:mx-7 rounded-[26px] border border-gold-300/40 px-4 md:px-5 py-3 shadow-frost backdrop-blur-xl saturate-150"
+          className="border-b border-brand-100 px-6 sm:px-10 py-3 shadow-frost backdrop-blur-xl saturate-150"
           style={{ background: 'linear-gradient(180deg, var(--frost-strong), var(--frost))' }}
         >
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 min-h-11 xl:min-h-14">
             {/* Logo - Rectangular */}
             <button
               onClick={() => { onMenuClick(); setMobileMenuOpen(false); }}
               className="flex items-center hover:opacity-90 transition-opacity"
             >
-              <img
-                src="/logo.png"
-                alt="PepperAnni"
-                className="h-11 sm:h-14 w-auto object-contain rounded-full"
-              />
-              <span className="ml-2 sm:ml-3 flex flex-col leading-none">
-                <span className="text-lg sm:text-3xl font-heading font-semibold text-pepper-gradient tracking-wide">
-                  PepperAnni
-                </span>
-                <span className="text-[8px] sm:text-[9px] font-sans font-medium text-brand-600 tracking-[0.18em] mt-0.5">
-                  BIOHACKING · GLOW SMARTER · LIVE LONGER
-                </span>
-              </span>
+              <span className="holiday-logo">PepperAnni</span>
             </button>
 
             {/* Right Side Navigation */}
             <div className="flex items-center gap-2 md:gap-6 ml-auto">
               {/* Desktop Navigation */}
-              <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+              <nav className="hidden xl:flex items-center gap-1 lg:gap-2">
                 <button
                   onClick={onMenuClick}
-                  className="text-sm font-medium text-charcoal-100 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-800 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <FlaskConical className="w-4 h-4" />
                   Products
                 </button>
                 <a
                   href="/calculator"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <Calculator className="w-4 h-4" />
                   Calculator
                 </a>
                 <a
                   href="/protocols"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <FlaskConical className="w-4 h-4" />
                   Protocols
                 </a>
                 <a
                   href="/reviews"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <Star className="w-4 h-4" />
                   Reviews
                 </a>
                 <a
                   href="/track-order"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <Truck className="w-4 h-4" />
                   Track
                 </a>
                 <a
                   href="/faq"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <HelpCircle className="w-4 h-4" />
                   FAQ
                 </a>
                 <a
                   href="/coa"
-                  className="text-sm font-medium text-charcoal-200 hover:text-gold-300 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+                  className="text-sm font-medium text-charcoal-700 hover:text-brand-600 px-3 py-2 rounded-lg transition-colors flex items-center gap-2"
                 >
                   <Shield className="w-4 h-4" />
                   Lab Reports
@@ -95,8 +83,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
               {/* Cart Button */}
               <button
+                aria-label="Open cart"
                 onClick={onCartClick}
-                className="relative p-2.5 text-charcoal-100 hover:bg-white/5 rounded-xl transition-colors"
+                className="relative p-2.5 text-charcoal-800 hover:bg-brand-50 rounded-xl transition-colors"
               >
                 <ShoppingCart className="w-5 h-5" />
                 {cartItemsCount > 0 && (
@@ -109,7 +98,7 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2.5 text-charcoal-100 hover:bg-white/5 rounded-xl transition-colors"
+                className="xl:hidden p-2.5 text-charcoal-800 hover:bg-brand-50 rounded-xl transition-colors"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? (
@@ -125,7 +114,7 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
       {/* Mobile Navigation Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[60]">
+        <div className="xl:hidden fixed inset-0 z-[60]">
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-charcoal-900/30 backdrop-blur-sm"
@@ -134,7 +123,7 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
           {/* Sidebar Drawer */}
           <div
-            className="absolute top-0 right-0 bottom-0 w-[300px] bg-charcoal-800/95 backdrop-blur-md shadow-2xl border-l border-gold-300/30 flex flex-col"
+            className="absolute top-0 right-0 bottom-0 w-[300px] bg-white backdrop-blur-md shadow-2xl border-l border-gold-300/30 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drawer Header */}
@@ -156,7 +145,7 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-charcoal-300 hover:text-brand-300 transition-colors rounded-lg hover:bg-white/5"
+                className="p-2 text-charcoal-500 hover:text-brand-600 transition-colors rounded-lg hover:bg-brand-50"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -170,9 +159,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
                     onMenuClick();
                     setMobileMenuOpen(false);
                   }}
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <FlaskConical className="w-[18px] h-[18px]" />
                   </div>
                   Products
@@ -180,9 +169,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/calculator"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <Calculator className="w-[18px] h-[18px]" />
                   </div>
                   Calculator
@@ -190,9 +179,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/protocols"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <FlaskConical className="w-[18px] h-[18px]" />
                   </div>
                   Protocols
@@ -200,9 +189,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/reviews"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <Star className="w-[18px] h-[18px]" />
                   </div>
                   Reviews
@@ -210,9 +199,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/track-order"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <Truck className="w-[18px] h-[18px]" />
                   </div>
                   Track Order
@@ -220,9 +209,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/faq"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <HelpCircle className="w-[18px] h-[18px]" />
                   </div>
                   FAQ
@@ -230,9 +219,9 @@ const Header: React.FC<HeaderProps> = ({ cartItemsCount, onCartClick, onMenuClic
 
                 <a
                   href="/coa"
-                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-100 hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-3 p-4 rounded-xl text-left font-medium text-charcoal-800 hover:bg-brand-50 transition-colors"
                 >
-                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-200">
+                  <div className="p-2 rounded-lg bg-brand-500/15 text-brand-600">
                     <Shield className="w-[18px] h-[18px]" />
                   </div>
                   Lab Reports

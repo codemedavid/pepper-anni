@@ -125,7 +125,7 @@ const OrderTracking: React.FC = () => {
     const currentStep = order ? getStatusStep(order.order_status) : 0;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-white via-gold-50/10 to-white py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-brand-50 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto">
                 {/* Back Button */}
                 <a
@@ -242,21 +242,21 @@ const OrderTracking: React.FC = () => {
                     <div className="space-y-6 animate-fade-in">
                         {/* Status Card */}
                         <div className="bg-white rounded-2xl shadow-xl border-2 border-navy-700/30 overflow-hidden">
-                            <div className="bg-navy-900 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
+                            <div className="bg-brand-600 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
                                 <div>
                                     <p className="text-white text-sm font-semibold uppercase tracking-wider mb-1">Order Status</p>
                                     <h2 className="text-2xl font-bold capitalize flex items-center gap-2 text-white">
                                         {order.order_status === 'new' && <Clock className="w-6 h-6" />}
-                                        {order.order_status === 'confirmed' && <CheckCircle className="w-6 h-6 text-gold-400" />}
-                                        {order.order_status === 'processing' && <Package className="w-6 h-6 text-blue-400" />}
-                                        {order.order_status === 'shipped' && <Truck className="w-6 h-6 text-green-400" />}
-                                        {order.order_status === 'delivered' && <CheckCircle className="w-6 h-6 text-green-500" />}
-                                        {order.order_status === 'cancelled' && <AlertCircle className="w-6 h-6 text-red-500" />}
+                                        {order.order_status === 'confirmed' && <CheckCircle className="w-6 h-6 text-white" />}
+                                        {order.order_status === 'processing' && <Package className="w-6 h-6 text-white" />}
+                                        {order.order_status === 'shipped' && <Truck className="w-6 h-6 text-white" />}
+                                        {order.order_status === 'delivered' && <CheckCircle className="w-6 h-6 text-white" />}
+                                        {order.order_status === 'cancelled' && <AlertCircle className="w-6 h-6 text-white" />}
                                         {order.order_status}
                                     </h2>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-gray-400 text-sm">Order Number</p>
+                                    <p className="text-white text-sm">Order Number</p>
                                     <p className="font-mono text-lg">{order.order_number || order.id.slice(0, 8).toUpperCase()}</p>
                                 </div>
                             </div>
@@ -352,7 +352,7 @@ const OrderTracking: React.FC = () => {
                                                         href="https://taximaxim.com/"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="block w-full py-3 text-white text-center rounded-lg font-bold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 bg-yellow-500 hover:bg-yellow-600 text-black"
+                                                        className="block w-full py-3 text-black text-center rounded-lg font-bold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 bg-yellow-500 hover:bg-yellow-600"
                                                     >
                                                         Open Maxim App/Web
                                                         <ExternalLink className="w-4 h-4" />
