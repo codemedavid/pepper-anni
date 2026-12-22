@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Package, CheckCircle, XCircle, Clock, Truck, AlertCircle, Search, RefreshCw, Eye, MessageCircle, Image as ImageIcon } from 'lucide-react';
+import { canChangeOrderStatus, ORDER_STATUSES } from '../../supabase/functions/_shared/salesCore';
 import { confirmOrder, errorText, fetchFullOrderRows, saveTracking, setOrderStatus } from '../lib/business/businessApi';
 import { useMenu } from '../hooks/useMenu';
 import { useCouriers } from '../hooks/useCouriers';
@@ -145,7 +146,8 @@ const OrdersManager: React.FC<OrdersManagerProps> = ({ onBack }) => {
 
       // Server handles stock atomically: confirming a new order deducts it, cancelling a
       // confirmed/processing order restocks it (same RPCs as the Telegram bot).
-      await setOrderStatus(orderId, newStatus);
+      if (!order) throw new Error('Order missing. Refresh and try again.');
+      await setOrderStatus(orderId, newStatus, order.order_status);
       if (newStatus === 'cancelled' || newStatus === 'confirmed') {
         await refreshProducts();
         window.dispatchEvent(new CustomEvent('orderConfirmed'));
@@ -602,7 +604,7 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                   <span className="sm:hidden">{isProcessing ? 'Processing...' : 'Confirm Order'}</span>
                 </button>
               )}
-              {order.order_status !== 'cancelled' && (
+              {ORDER_STATUSES.some(status => canChangeOrderStatus(order.order_status, status)) && (
                 <select
                   value={order.order_status}
                   onChange={(e) => {
@@ -615,12 +617,8 @@ const OrderDetailsView: React.FC<OrderDetailsViewProps> = ({
                   disabled={isProcessing}
                   className="w-full sm:w-auto px-3 md:px-4 py-2 border border-gray-300 rounded-lg text-xs md:text-sm font-medium bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent disabled:opacity-50 cursor-pointer"
                 >
-                  <option value="new">New</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="processing">Processing</option>
-                  <option value="shipped">Shipped</option>
-                  <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancelled</option>
+                  {ORDER_STATUSES.filter(status => status === order.order_status || canChangeOrderStatus(order.order_status, status))
+                    .map(status => <option key={status} value={status}>{status.charAt(0).toUpperCase() + status.slice(1)}</option>)}
                 </select>
               )}
             </div>

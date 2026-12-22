@@ -1,6 +1,6 @@
 // business-admin: data actions (catalog, orders, sellers, inventory). All callers are verified admins.
 import { admin, errorJson, json } from "../_shared/http.ts";
-import { ORDER_COLUMNS, ORDER_STATUSES, PAYMENT_STATUSES } from "../_shared/salesCore.ts";
+import { canChangeOrderStatus, ORDER_COLUMNS, ORDER_STATUSES, PAYMENT_STATUSES } from "../_shared/salesCore.ts";
 
 type Body = Record<string, unknown>;
 
@@ -162,8 +162,6 @@ export async function transitionOrder(body: Body, kind: "confirm" | "cancel", ac
   return json({ ok: false, status: result.status, error: transitionError(result) }, 409);
 }
 
-const STOCK_HELD = ["confirmed", "processing"];
-
 /**
  * Order status change from the Orders screen. Stock-affecting transitions go through the atomic RPCs:
  * new -> confirmed deducts stock (tg_confirm_order); cancelling a new/confirmed/processing order
@@ -180,9 +178,13 @@ export async function setOrderStatus(body: Body, actor: string): Promise<Respons
   if (error) return dbError("orders.set_status", error.message);
   if (!current) return errorJson("Order not found", 404);
   const from = current.order_status as string;
+  if (body.expected_status !== undefined && body.expected_status !== from) {
+    return errorJson("The order changed meanwhile. Refresh and try again.", 409);
+  }
   if (from === next) return json({ ok: true, unchanged: true });
+  if (!canChangeOrderStatus(from, next)) return errorJson("Invalid order transition. Refresh and try again.", 409);
   if (next === "confirmed" && from === "new") return transitionOrder(body, "confirm", actor);
-  if (next === "cancelled" && (from === "new" || STOCK_HELD.includes(from))) return transitionOrder(body, "cancel", actor);
+  if (next === "cancelled") return transitionOrder(body, "cancel", actor);
   const { data, error: updError } = await admin
     .from("orders")
     .update({ order_status: next, updated_at: new Date().toISOString() })

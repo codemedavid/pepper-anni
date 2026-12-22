@@ -1,6 +1,6 @@
 // Sales Records (Module 2 + 10): every order with its line items, filtered and paginated, plus seller
 // attribution, atomic confirm/cancel (stock-safe) and refund marking.
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Download, UserCheck } from 'lucide-react';
 import { salesStatusLabel, type SalesOrder } from '../../../supabase/functions/_shared/salesCore';
 import { assignSeller, cancelOrder, confirmOrder, errorText, setPaymentStatus } from '../../lib/business/businessApi';
@@ -158,6 +158,14 @@ export function SalesRecords() {
   const exporter = useReportExport();
 
   const rows = useMemo(() => [...inRange].sort((a, b) => b.order.createdAt.localeCompare(a.order.createdAt)), [inRange]);
+  // Keep selections across pages, but drop orders removed by a filter or refresh.
+  const selectedIds = useMemo(
+    () => rows.filter(({ order }) => selected.has(order.id)).map(({ order }) => order.id),
+    [rows, selected],
+  );
+  useEffect(() => {
+    if (selectedIds.length !== selected.size) setSelected(new Set(selectedIds));
+  }, [selectedIds, selected.size]);
   const sellerNames = useMemo(() => new Map(catalog.sellers.map((s) => [s.id, s.name])), [catalog.sellers]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
@@ -200,7 +208,7 @@ export function SalesRecords() {
         {exporter.error && <ErrorBanner message={exporter.error} />}
         {exporter.lastFile && <Notice tone="success">Downloaded {exporter.lastFile}</Notice>}
         {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
-        {selected.size > 0 && <AssignBar selected={[...selected]} onAssigned={handleAssigned} />}
+        {selectedIds.length > 0 && <AssignBar selected={selectedIds} onAssigned={handleAssigned} />}
         {rows.length === 0 ? (
           <EmptyState title="No orders match" message="Change the period or reset the filters to see more orders." />
         ) : (

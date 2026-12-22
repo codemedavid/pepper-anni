@@ -104,13 +104,16 @@ function useServerData() {
   const [loadedAt, setLoadedAt] = useState<Date | null>(initial?.loadedAt ?? null);
   const [orders, setOrders] = useState<SalesOrder[]>(initial?.orders ?? []);
   const [catalog, setCatalog] = useState<CatalogData>(initial?.catalog ?? EMPTY_CATALOG);
+  const mounted = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
   const queued = useRef<Promise<void> | null>(null);
 
   const fetchOnce = useCallback(async () => {
+    if (!mounted.current) return;
     setRefreshing(true);
     try {
       const [cat, ord] = await Promise.all([fetchCatalog(), fetchAllOrders()]);
+      if (!mounted.current) return;
       const at = new Date();
       writeBusinessCache({ orders: ord, catalog: cat, loadedAt: at });
       setCatalog(cat);
@@ -149,12 +152,16 @@ function useServerData() {
   }, [fetchOnce]);
 
   useEffect(() => {
+    mounted.current = true;
     const cached = readBusinessCache();
     if (!cached || !isFresh(cached)) void reload();
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') void reload();
     }, AUTO_REFRESH_MS);
-    return () => window.clearInterval(id);
+    return () => {
+      mounted.current = false;
+      window.clearInterval(id);
+    };
   }, [reload]);
 
   return { status, error, isRefreshing, loadedAt, orders, catalog, reload };

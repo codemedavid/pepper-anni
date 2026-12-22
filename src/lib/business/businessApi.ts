@@ -1,5 +1,6 @@
 // Typed client for the `business-admin` edge function. Every call carries the admin session token;
 // customer data never travels through the public anon API.
+import { clearBusinessCache } from './dataCache';
 import { callEdge, EdgeError } from '../edgeApi';
 import { getAdminToken } from '../adminSession';
 import { normalizeOrder, toNum, type SalesOrder } from '../../../supabase/functions/_shared/salesCore';
@@ -127,23 +128,29 @@ export const fetchFullOrderRows = (): Promise<Record<string, unknown>[]> => fetc
 // Order actions
 // ---------------------------------------------------------------------------
 
-export const assignSeller = (orderIds: string[], sellerId: string | null) =>
-  call<{ updated: number }>('orders.assign_seller', { order_ids: orderIds, seller_id: sellerId });
+async function mutate<T>(action: string, params: Record<string, unknown>): Promise<T> {
+  const result = await call<T>(action, params);
+  clearBusinessCache();
+  return result;
+}
 
-export const confirmOrder = (orderId: string) => call<{ ok: boolean }>('orders.confirm', { order_id: orderId });
-export const cancelOrder = (orderId: string) => call<{ ok: boolean }>('orders.cancel', { order_id: orderId });
+export const assignSeller = (orderIds: string[], sellerId: string | null) =>
+  mutate<{ updated: number }>('orders.assign_seller', { order_ids: orderIds, seller_id: sellerId });
+
+export const confirmOrder = (orderId: string) => mutate<{ ok: boolean }>('orders.confirm', { order_id: orderId });
+export const cancelOrder = (orderId: string) => mutate<{ ok: boolean }>('orders.cancel', { order_id: orderId });
 export const setPaymentStatus = (orderId: string, paymentStatus: string) =>
-  call<{ order: { id: string; payment_status: string } }>('orders.set_payment_status', {
+  mutate<{ order: { id: string; payment_status: string } }>('orders.set_payment_status', {
     order_id: orderId,
     payment_status: paymentStatus,
   });
 
 /** Status change with stock handled atomically on the server (confirm deducts, cancel restocks). */
-export const setOrderStatus = (orderId: string, orderStatus: string) =>
-  call<{ ok: boolean }>('orders.set_status', { order_id: orderId, order_status: orderStatus });
+export const setOrderStatus = (orderId: string, orderStatus: string, expectedStatus: string) =>
+  mutate<{ ok: boolean }>('orders.set_status', { order_id: orderId, order_status: orderStatus, expected_status: expectedStatus });
 
 export const saveTracking = (orderId: string, tracking: { trackingNumber: string; shippingProvider: string; shippingNote: string }) =>
-  call<{ ok: boolean }>('orders.save_tracking', {
+  mutate<{ ok: boolean }>('orders.save_tracking', {
     order_id: orderId,
     tracking_number: tracking.trackingNumber,
     shipping_provider: tracking.shippingProvider,
@@ -151,7 +158,7 @@ export const saveTracking = (orderId: string, tracking: { trackingNumber: string
   });
 
 export const saveSeller = (seller: { id?: string; name: string; code?: string; active?: boolean }) =>
-  call<{ seller: Seller }>('sellers.save', seller);
+  mutate<{ seller: Seller }>('sellers.save', seller);
 
 // ---------------------------------------------------------------------------
 // Inventory
@@ -192,7 +199,7 @@ export async function bulkUpdateStock(changes: StockChange[], batchId: string): 
     expected: c.expected,
   }));
   try {
-    return await call<BulkResult>('inventory.bulk_update', { changes: payload, batch_id: batchId });
+    return await mutate<BulkResult>('inventory.bulk_update', { changes: payload, batch_id: batchId });
   } catch (e) {
     if (e instanceof EdgeError && e.status === 409 && e.data && typeof e.data === 'object') {
       const body = e.data as BulkResult;

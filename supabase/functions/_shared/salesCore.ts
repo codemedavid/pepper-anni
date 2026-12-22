@@ -55,6 +55,17 @@ export interface SalesOrder {
 }
 
 export const ORDER_STATUSES = ['new', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
+
+// Only confirmation deducts inventory. Cancellation can return it only before shipment.
+export function canChangeOrderStatus(from: string, to: string): boolean {
+  switch (from) {
+    case 'new': return to === 'confirmed' || to === 'cancelled';
+    case 'confirmed': return ['processing', 'shipped', 'delivered', 'cancelled'].includes(to);
+    case 'processing': return ['confirmed', 'shipped', 'delivered', 'cancelled'].includes(to);
+    case 'shipped': return to === 'delivered';
+    default: return false;
+  }
+}
 export const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'] as const;
 
 // ---------------------------------------------------------------------------
