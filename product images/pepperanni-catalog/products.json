@@ -1,0 +1,573 @@
+[
+  {
+    "id": "35259ac9-337d-4921-ac5f-d53b55759ed9",
+    "name": "5 AMINO 1MQ 50mg",
+    "label": "5-AMINO-1MQ|50 mg",
+    "color": "apricot",
+    "file": "01-5-amino-1mq-50mg.png"
+  },
+  {
+    "id": "efa34c9f-2d7b-412b-9f36-02f9ede6da70",
+    "name": "AICAR 100mg",
+    "label": "AICAR|100 mg",
+    "color": "sky blue",
+    "file": "02-aicar-100mg.png"
+  },
+  {
+    "id": "84da4600-05cc-4e0e-92b5-e2e8c372c04b",
+    "name": "AOD 10mg",
+    "label": "AOD|10 mg",
+    "color": "seafoam",
+    "file": "03-aod-10mg.png"
+  },
+  {
+    "id": "8127a456-8b0e-4fee-92f4-2cdd6367a1d0",
+    "name": "AQUALYX ",
+    "label": "AQUALYX",
+    "color": "powder blue",
+    "file": "04-aqualyx.png"
+  },
+  {
+    "id": "48f3fb91-370d-4177-8baf-c423dce43892",
+    "name": "CAGRILINTIDE  5mg",
+    "label": "CAGRILINTIDE|5 mg",
+    "color": "orchid",
+    "file": "05-cagrilintide-5mg.png",
+    "review": "Variants list 10 and 5 mg. Check the package before publishing."
+  },
+  {
+    "id": "f2a192f7-e338-4517-a573-890fdbe2da95",
+    "name": "Cagrilintide 10mg",
+    "label": "CAGRILINTIDE|10 mg",
+    "color": "lavender",
+    "file": "06-cagrilintide-10mg.png"
+  },
+  {
+    "id": "53741002-b6ad-4e50-af6e-fdb965869954",
+    "name": "CBL-514 20mg",
+    "label": "CBL-514|20 mg",
+    "color": "peach",
+    "file": "07-cbl-514-20mg.png"
+  },
+  {
+    "id": "ce5ab9d8-473f-4562-bd7a-d59f0a65fab8",
+    "name": "DSIP 15mg",
+    "label": "DSIP|15 mg",
+    "color": "periwinkle",
+    "file": "08-dsip-15mg.png"
+  },
+  {
+    "id": "08da7417-f77d-424e-a288-4e019b5d73e6",
+    "name": "ELORALINTIDE 10mg",
+    "label": "ELORALINTIDE|10 mg",
+    "color": "lemon cream",
+    "file": "09-eloralintide-10mg.png"
+  },
+  {
+    "id": "981f1b88-7985-43e6-88e0-35816e0d9a87",
+    "name": "ELORALINTIDE 20mg",
+    "label": "ELORALINTIDE|20 mg",
+    "color": "butter yellow",
+    "file": "10-eloralintide-20mg.png"
+  },
+  {
+    "id": "c09c89a7-4b1a-434a-aa92-450bf6dffb10",
+    "name": "EPITALON 10mg",
+    "label": "EPITALON|10 mg",
+    "color": "mint",
+    "file": "11-epitalon-10mg.png"
+  },
+  {
+    "id": "29c283e7-fd22-48bc-acdc-ce6eb1343604",
+    "name": "EPITALON 50mg",
+    "label": "EPITALON|50 mg",
+    "color": "eucalyptus",
+    "file": "12-epitalon-50mg.png"
+  },
+  {
+    "id": "fdb6dfba-ab9c-4d2f-bd78-86b90b258bc5",
+    "name": "FM GTT",
+    "label": "FM GTT",
+    "color": "champagne",
+    "file": "13-fm-gtt.png"
+  },
+  {
+    "id": "229436d0-4625-456e-a7cc-7d33c200cffa",
+    "name": "FREE GHKCU 50mg",
+    "label": "GHK-Cu|50 mg",
+    "color": "ice blue",
+    "file": "14-free-ghkcu-50mg.png"
+  },
+  {
+    "id": "9875f1d7-2187-4784-8050-3206d0681ebe",
+    "name": "FREE GTT FUAN",
+    "label": "GTT FUAN",
+    "color": "vanilla",
+    "file": "15-free-gtt-fuan.png"
+  },
+  {
+    "id": "921f1d7c-9729-42a0-b261-d4de2f483fc3",
+    "name": "FREE GTT GLUTA ONE",
+    "label": "GTT GLUTA ONE",
+    "color": "pearl pink",
+    "file": "16-free-gtt-gluta-one.png"
+  },
+  {
+    "id": "b861eff7-9da2-43e2-852b-6590c03930a0",
+    "name": "FREE GTT GUTHIONE",
+    "label": "GTT GUTHIONE",
+    "color": "pale lilac",
+    "file": "17-free-gtt-guthione.png"
+  },
+  {
+    "id": "55c8a1cc-5f58-4c65-ab50-be2fe0b6c42f",
+    "name": "FREE GTT LUTHIONE",
+    "label": "GTT LUTHIONE",
+    "color": "champagne",
+    "file": "18-free-gtt-luthione.png"
+  },
+  {
+    "id": "bcb4672a-fde8-40cb-9e21-d42d5ee150c2",
+    "name": "GHK-CU 100mg",
+    "label": "GHK-Cu|100 mg",
+    "color": "sky blue",
+    "file": "19-ghk-cu-100mg.png"
+  },
+  {
+    "id": "e846ecdc-a9bf-45f5-a3c9-aad70103a5d0",
+    "name": "GHK-Cu 100mg + KPV 10mg",
+    "label": "GHK-Cu 100 mg|+ KPV 10 mg",
+    "color": "aqua",
+    "file": "20-ghk-cu-100mg-plus-kpv-10mg.png"
+  },
+  {
+    "id": "110dce81-b74b-4c93-99b5-67a4e3dd0ae1",
+    "name": "GLOW 70mg",
+    "label": "GLOW|70 mg",
+    "color": "rose peach",
+    "file": "21-glow-70mg.png"
+  },
+  {
+    "id": "2ae956ed-8bf3-4385-bbf8-084a7ca14f7b",
+    "name": "Glutathione + SNAP-8 + Hyaluronic Acid Serum",
+    "label": "GLUTATHIONE + SNAP-8|+ HYALURONIC ACID|SERUM",
+    "color": "dew lavender",
+    "file": "22-glutathione-plus-snap-8-plus-hyaluronic-acid-serum.png"
+  },
+  {
+    "id": "0d032426-c728-48a6-9971-c6900b5dcaee",
+    "name": "GTT - FORGES 1500mg",
+    "label": "GTT FORGES|1500 mg",
+    "color": "peach",
+    "file": "23-gtt-forges-1500mg.png"
+  },
+  {
+    "id": "febbe418-3e6a-489e-9c6b-ef39dbe5b7f1",
+    "name": "GTT FUAN 1500mg",
+    "label": "GTT FUAN|1500 mg",
+    "color": "buttercream",
+    "file": "24-gtt-fuan-1500mg.png"
+  },
+  {
+    "id": "d7bffc25-0847-4d9e-a128-55fe38003117",
+    "name": "GTT LUTHIONE KOREA 1200mg",
+    "label": "GTT LUTHIONE|KOREA|1200 mg",
+    "color": "rosewater",
+    "file": "25-gtt-luthione-korea-1200mg.png"
+  },
+  {
+    "id": "9ff11482-8ae6-4d72-83df-1bf818be845e",
+    "name": "GTT TAD 2500mg",
+    "label": "GTT TAD|2500 mg",
+    "color": "pistachio",
+    "file": "26-gtt-tad-2500mg.png"
+  },
+  {
+    "id": "49e3f048-8612-44f1-acb7-e3012581d99b",
+    "name": "GTT TAD 600mg",
+    "label": "GTT TAD|600 mg",
+    "color": "mint",
+    "file": "27-gtt-tad-600mg.png"
+  },
+  {
+    "id": "0dcc517d-c1e5-4f87-b4a6-c81b3373a746",
+    "name": "HHB 10ML",
+    "label": "HHB|10 mL",
+    "color": "coral",
+    "file": "28-hhb-10ml.png"
+  },
+  {
+    "id": "30562f0b-80b7-43ab-80e3-0bb1ead63ead",
+    "name": "IM SYRINGE (27g x 25mm)",
+    "label": "IM SYRINGE|27G × 25 mm",
+    "color": "cloud blue",
+    "file": "29-im-syringe-27g-x-25mm.png"
+  },
+  {
+    "id": "0124ac9f-c163-4bbe-a9f5-3a1b46893d05",
+    "name": "KISSPEPTIN 10mg",
+    "label": "KISSPEPTIN|10 mg",
+    "color": "blush",
+    "file": "30-kisspeptin-10mg.png",
+    "review": "Both variants list 5 mg. Check the package before publishing."
+  },
+  {
+    "id": "f89d5a0d-6bdd-4761-a31e-e767d6a792ec",
+    "name": "KLOW 80mg",
+    "label": "KLOW|80 mg",
+    "color": "lilac",
+    "file": "31-klow-80mg.png",
+    "review": "Variants list 70 and 80 mg. Check the package before publishing."
+  },
+  {
+    "id": "7c2d4512-6d35-455f-bb0e-41b7582a4cdc",
+    "name": "Kojic Acid Niacinamide Brightening Ampoule",
+    "label": "KOJIC ACID|NIACINAMIDE|BRIGHTENING AMPOULE",
+    "color": "apricot",
+    "file": "32-kojic-acid-niacinamide-brightening-ampoule.png"
+  },
+  {
+    "id": "ba16ac1b-ffc3-497c-ab87-31ba65c510f6",
+    "name": "KPV 10mg",
+    "label": "KPV|10 mg",
+    "color": "mint",
+    "file": "33-kpv-10mg.png"
+  },
+  {
+    "id": "be4d60b5-1057-4eb4-9994-a0751ba16e7b",
+    "name": "KPV 30mg",
+    "label": "KPV|30 mg",
+    "color": "aqua",
+    "file": "34-kpv-30mg.png"
+  },
+  {
+    "id": "47e89342-159f-454b-b7ff-6f353d07b82e",
+    "name": "KPV 50mg",
+    "label": "KPV|50 mg",
+    "color": "seafoam",
+    "file": "35-kpv-50mg.png"
+  },
+  {
+    "id": "8974c42a-e035-443e-a832-e6aecd0f1548",
+    "name": "LAENNEC JAPAN",
+    "label": "LAENNEC|JAPAN",
+    "color": "almond",
+    "file": "36-laennec-japan.png"
+  },
+  {
+    "id": "9da6735d-1622-4348-a25b-3de0fedb5e1c",
+    "name": "LCARNITINE 600",
+    "label": "L-CARNITINE|600",
+    "color": "tangerine",
+    "file": "37-lcarnitine-600.png"
+  },
+  {
+    "id": "6e488f96-13fd-461a-b821-985201d9c0bd",
+    "name": "LEMON BOTTLE CHINA 10ml",
+    "label": "LEMON BOTTLE|CHINA|10 mL",
+    "color": "lemon",
+    "file": "38-lemon-bottle-china-10ml.png"
+  },
+  {
+    "id": "ab50c889-6642-476d-9bee-6757a0f8ae7e",
+    "name": "LEMON BOTTLE PROMAX 50ml (China)",
+    "label": "LEMON BOTTLE|PROMAX • CHINA|50 mL",
+    "color": "butter yellow",
+    "file": "39-lemon-bottle-promax-50ml-china.png"
+  },
+  {
+    "id": "f63b6073-6926-4643-a20d-749f638d32fb",
+    "name": "LEMON BOTTLE VIETNAM",
+    "label": "LEMON BOTTLE|VIETNAM",
+    "color": "lemon lime",
+    "file": "40-lemon-bottle-vietnam.png"
+  },
+  {
+    "id": "80de92ed-51a3-461f-97a9-e76e1f43aa14",
+    "name": "LIPO LAB",
+    "label": "LIPO LAB",
+    "color": "melon",
+    "file": "41-lipo-lab.png",
+    "review": "Variant quantities are 10, 10 and 500. The description says 10 mL. Check the package before publishing."
+  },
+  {
+    "id": "dd80269e-cf5a-4aaa-9e22-871810dad3ea",
+    "name": "LIPO VELA ",
+    "label": "LIPO VELA",
+    "color": "peach",
+    "file": "42-lipo-vela.png"
+  },
+  {
+    "id": "361ec6a0-f056-465e-a740-e2701ce3bc3e",
+    "name": "LIPO VELA - V",
+    "label": "LIPO VELA V",
+    "color": "coral",
+    "file": "43-lipo-vela-v.png"
+  },
+  {
+    "id": "4135e3cf-16a1-4a15-b1e2-a1521834c901",
+    "name": "LIPO-C B12",
+    "label": "LIPO-C|B12",
+    "color": "strawberry",
+    "file": "44-lipo-c-b12.png"
+  },
+  {
+    "id": "2373acaa-473a-4eec-98fc-267ea854e5a5",
+    "name": "LIPO-C FAT BLASTER",
+    "label": "LIPO-C|FAT BLASTER",
+    "color": "apricot",
+    "file": "45-lipo-c-fat-blaster.png"
+  },
+  {
+    "id": "9d7699ca-6c39-4dad-a421-eb7c968a84aa",
+    "name": "LIPO-C SUPER SHRED",
+    "label": "LIPO-C|SUPER SHRED",
+    "color": "honey",
+    "file": "46-lipo-c-super-shred.png"
+  },
+  {
+    "id": "be8fc1e6-5074-4598-a074-abb2b910423f",
+    "name": "LUCCHINI GOLD",
+    "label": "LUCCHINI GOLD",
+    "color": "champagne",
+    "file": "47-lucchini-gold.png"
+  },
+  {
+    "id": "705fc63c-45bd-4490-8287-ada503789fd9",
+    "name": "MOTSC 10",
+    "label": "MOTS-C|10 mg",
+    "color": "ice blue",
+    "file": "48-motsc-10.png"
+  },
+  {
+    "id": "10aca2b3-1851-4036-9f4c-5dc3143a4128",
+    "name": "MOTSC 40MG",
+    "label": "MOTS-C|40 mg",
+    "color": "periwinkle",
+    "file": "49-motsc-40mg.png"
+  },
+  {
+    "id": "6c26b97e-57ce-4b7c-8157-8d0073ff54a8",
+    "name": "NAD+ 500",
+    "label": "NAD+|500 mg",
+    "color": "lemon cream",
+    "file": "50-nad-plus-500.png"
+  },
+  {
+    "id": "4e2fd9bc-8706-464f-8794-48768feef8bd",
+    "name": "PDRN Pink Vitamin Glow Boosting Ampoule",
+    "label": "PDRN PINK VITAMIN|GLOW BOOSTING|AMPOULE",
+    "color": "sakura pink",
+    "file": "51-pdrn-pink-vitamin-glow-boosting-ampoule.png"
+  },
+  {
+    "id": "4170c045-dc76-438f-b81a-6b1a74cd6268",
+    "name": "PNSS 100ml",
+    "label": "PNSS|100 mL",
+    "color": "glacier blue",
+    "file": "52-pnss-100ml.png"
+  },
+  {
+    "id": "d6644af4-0e66-455f-9384-20332ea325ac",
+    "name": "PT-141 10mg",
+    "label": "PT-141|10 mg",
+    "color": "rose",
+    "file": "53-pt-141-10mg.png"
+  },
+  {
+    "id": "fb884d32-8c32-4233-85e1-429803fd645c",
+    "name": "RETATRUTIDE 20mg",
+    "label": "RETATRUTIDE|20 mg",
+    "color": "aqua",
+    "file": "54-retatrutide-20mg.png"
+  },
+  {
+    "id": "2a7e8e3d-a757-4f3d-a948-ff090b74dc9a",
+    "name": "RETATRUTIDE 30mg",
+    "label": "RETATRUTIDE|30 mg",
+    "color": "turquoise",
+    "file": "55-retatrutide-30mg.png"
+  },
+  {
+    "id": "3ff7f74f-0f3f-4c62-9fba-6ddcf63b9b29",
+    "name": "SELANK 10",
+    "label": "SELANK|10 mg",
+    "color": "lavender",
+    "file": "56-selank-10.png"
+  },
+  {
+    "id": "a98517e3-89eb-4cb0-9894-2df37f9048cc",
+    "name": "Semax + Selank Blend 20mg",
+    "label": "SEMAX + SELANK|BLEND|20 mg",
+    "color": "wisteria",
+    "file": "57-semax-plus-selank-blend-20mg.png"
+  },
+  {
+    "id": "b2f33c5c-2f29-4d72-92c2-c2e35989cf58",
+    "name": "SEMAX 10",
+    "label": "SEMAX|10 mg",
+    "color": "periwinkle",
+    "file": "58-semax-10.png"
+  },
+  {
+    "id": "5d0a4755-45c5-489a-af87-7b9397f7c159",
+    "name": "SKIN BOOSTER SERUM - PDRN ",
+    "label": "PDRN|SKIN BOOSTER SERUM|5 mL",
+    "color": "lilac",
+    "file": "59-skin-booster-serum-pdrn.png"
+  },
+  {
+    "id": "8914fbc7-fb99-4c0e-a9e4-0f71d6909357",
+    "name": "SKIN BOOSTER SERUM - PINK HYA  5ml",
+    "label": "PINK HYA|SKIN BOOSTER SERUM|5 mL",
+    "color": "cotton candy pink",
+    "file": "60-skin-booster-serum-pink-hya-5ml.png"
+  },
+  {
+    "id": "8cbff19c-2bc1-44c3-9c0c-4978b5b0e5fc",
+    "name": "SKIN BOOSTER SERUM - WHITENING SPOT FADING 5ml",
+    "label": "WHITENING SPOT FADING|SKIN BOOSTER SERUM|5 mL",
+    "color": "pearl peach",
+    "file": "61-skin-booster-serum-whitening-spot-fading-5ml.png"
+  },
+  {
+    "id": "beb14749-3fb2-411c-81a3-a1e7c24cdf06",
+    "name": "SLU-PP 332 5mg",
+    "label": "SLU-PP 332|5 mg",
+    "color": "cantaloupe",
+    "file": "62-slu-pp-332-5mg.png"
+  },
+  {
+    "id": "a474cc8e-073f-4290-a0d8-1016a35d709e",
+    "name": "SPONGE MICRONEEDLING - BLACK",
+    "label": "SPONGE MICRONEEDLING|BLACK",
+    "color": "silver blue",
+    "file": "63-sponge-microneedling-black.png"
+  },
+  {
+    "id": "d47769d2-b5e8-4c9d-a6ab-a2e871b92d3b",
+    "name": "SPONGE MICRONEEDLING - GREEN",
+    "label": "SPONGE MICRONEEDLING|GREEN",
+    "color": "pistachio",
+    "file": "64-sponge-microneedling-green.png"
+  },
+  {
+    "id": "467de60b-b9e9-4ed8-b9ca-3b969b9e5849",
+    "name": "SPONGE MICRONEEDLING - PINK",
+    "label": "SPONGE MICRONEEDLING|PINK",
+    "color": "baby pink",
+    "file": "65-sponge-microneedling-pink.png"
+  },
+  {
+    "id": "4feddb47-6f93-4cf5-a8d5-d75e36b23396",
+    "name": "SPONGE MICRONEEDLING - PURPLE",
+    "label": "SPONGE MICRONEEDLING|PURPLE",
+    "color": "lilac",
+    "file": "66-sponge-microneedling-purple.png"
+  },
+  {
+    "id": "4f0532eb-b06b-400e-9633-67e2a2715de6",
+    "name": "SS-31 10mg",
+    "label": "SS-31|10 mg",
+    "color": "sky blue",
+    "file": "67-ss-31-10mg.png"
+  },
+  {
+    "id": "2d146237-fb7d-40e2-bb37-522bbc1fe5f8",
+    "name": "SS-31 50mg",
+    "label": "SS-31|50 mg",
+    "color": "periwinkle",
+    "file": "68-ss-31-50mg.png"
+  },
+  {
+    "id": "82cda6ce-6fc9-4501-a72b-2515a028978b",
+    "name": "SUPERHUMAN BLEND",
+    "label": "SUPERHUMAN|BLEND",
+    "color": "papaya",
+    "file": "69-superhuman-blend.png"
+  },
+  {
+    "id": "108dad5b-b84f-4fd3-babb-0fb2314dab31",
+    "name": "TESAMORELIN 10mg",
+    "label": "TESAMORELIN|10 mg",
+    "color": "mint",
+    "file": "70-tesamorelin-10mg.png"
+  },
+  {
+    "id": "1cd1dccd-5bf4-4ea7-bb08-ffc2d24307e1",
+    "name": "Thymosin Alpha-1 10mg",
+    "label": "THYMOSIN ALPHA-1|10 mg",
+    "color": "ice blue",
+    "file": "71-thymosin-alpha-1-10mg.png"
+  },
+  {
+    "id": "87cb5a00-7533-4cba-9bf1-7a86a6682184",
+    "name": "TIRZEPATIDE 15mg",
+    "label": "TIRZEPATIDE|15 mg",
+    "color": "blush pink",
+    "file": "72-tirzepatide-15mg.png"
+  },
+  {
+    "id": "7e652645-43fd-408b-a62b-ea7aeec10c44",
+    "name": "TIRZEPATIDE 30mg",
+    "label": "TIRZEPATIDE|30 mg",
+    "color": "rose pink",
+    "file": "73-tirzepatide-30mg.png"
+  },
+  {
+    "id": "b0894e0a-7d0b-41ce-8993-d48138348e7c",
+    "name": "TIRZEPATIDE 60mg",
+    "label": "TIRZEPATIDE|60 mg",
+    "color": "raspberry pink",
+    "file": "74-tirzepatide-60mg.png"
+  },
+  {
+    "id": "476e8345-be84-4708-8e19-89ce6953a5c3",
+    "name": "TOPICAL  POWDER - MATRIXYL 20mg",
+    "label": "TOPICAL POWDER|MATRIXYL|20 mg",
+    "color": "pearl pink",
+    "file": "75-topical-powder-matrixyl-20mg.png"
+  },
+  {
+    "id": "72747e8f-bc12-43e3-ac6c-850495aafb33",
+    "name": "TOPICAL - AHK-CU",
+    "label": "TOPICAL|AHK-Cu|1 g",
+    "color": "aqua",
+    "file": "76-topical-ahk-cu.png"
+  },
+  {
+    "id": "770a645c-188a-4c42-8fac-f2acb19d495a",
+    "name": "TOPICAL - TRI COMPLEX PEPTIDE 70mg",
+    "label": "TOPICAL|TRI COMPLEX PEPTIDE|70 mg",
+    "color": "peach",
+    "file": "77-topical-tri-complex-peptide-70mg.png"
+  },
+  {
+    "id": "a1748d96-11b4-44d9-bc0b-7d220cf5c7e9",
+    "name": "TOPICAL POWDER - GHKCU ",
+    "label": "TOPICAL POWDER|GHK-Cu",
+    "color": "baby blue",
+    "file": "78-topical-powder-ghkcu.png"
+  },
+  {
+    "id": "b376b458-91ed-48c2-9d9c-dd121097df47",
+    "name": "TOPICAL POWDER - KPV 20mg",
+    "label": "TOPICAL POWDER|KPV|20 mg",
+    "color": "mint",
+    "file": "79-topical-powder-kpv-20mg.png"
+  },
+  {
+    "id": "6df1cd97-ac1d-424b-bff2-7a78238c5f28",
+    "name": "TOPICAL POWDER - SNAP 8 20mg",
+    "label": "TOPICAL POWDER|SNAP-8|20 mg",
+    "color": "lavender",
+    "file": "80-topical-powder-snap-8-20mg.png"
+  },
+  {
+    "id": "adeeba8f-f436-4b1a-a0ad-7b0a03091175",
+    "name": "WOLVERINE BLEND 20mg",
+    "label": "WOLVERINE BLEND|20 mg",
+    "color": "sage",
+    "file": "81-wolverine-blend-20mg.png"
+  }
+]
