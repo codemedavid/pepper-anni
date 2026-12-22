@@ -50,27 +50,26 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gold-300/30 bg-white backdrop-blur-md transition-all duration-300 hover:border-gold-300/60 hover:shadow-luxury hover:-translate-y-1.5">
-      {/* Click overlay for product details */}
-      <div
-        onClick={() => onProductClick?.(product)}
-        className="absolute inset-x-0 top-0 z-10 h-32 cursor-pointer sm:h-48"
-        title="View details"
-      />
-
       {/* Product Image */}
-      <div className="relative h-32 overflow-hidden bg-gradient-to-b from-brand-100 to-brand-50 sm:h-48">
+      <button
+        type="button"
+        onClick={() => onProductClick?.(product)}
+        className="relative aspect-square w-full shrink-0 overflow-hidden bg-gradient-to-b from-brand-100 to-brand-50"
+        aria-label={`View details for ${product.name}`}
+        title="View details"
+      >
         {product.image_url && !imageError ? (
           <img
             src={storefrontImage(product)}
             loading="lazy"
             alt={product.name}
-            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-contain"
             onError={() => setImageError(true)}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-brand-600">
+          <span className="flex h-full w-full items-center justify-center text-brand-600">
             <Package className="h-12 w-12 opacity-60" strokeWidth={1.25} />
-          </div>
+          </span>
         )}
 
         {/* Discount badge — the only overlay we keep */}
@@ -82,13 +81,13 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
 
         {/* Stock Status Overlay */}
         {isUnavailable && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/75 backdrop-blur-[2px]">
+          <span className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/75 backdrop-blur-[2px]">
             <span className="rounded-full border border-gold-300/30 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-charcoal-700">
               {!product.available ? 'Unavailable' : 'Out of Stock'}
             </span>
-          </div>
+          </span>
         )}
-      </div>
+      </button>
 
       {/* Product Details */}
       <div className="flex flex-1 flex-col p-3.5 sm:p-5">
