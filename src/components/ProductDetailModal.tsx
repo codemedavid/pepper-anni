@@ -1,3 +1,4 @@
+import { storefrontImage } from '../lib/storefrontImage';
 import React, { useState } from 'react';
 import { X, Package, Beaker, ShoppingCart, Plus, Minus, Sparkles, ArrowLeft, Star, MessageSquareQuote } from 'lucide-react';
 import type { Product, ProductVariation } from '../types';
@@ -147,9 +148,9 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClos
               <div className="relative h-40 sm:h-48 md:h-56 lg:h-64 bg-gray-50 rounded overflow-hidden border border-gray-100 shadow-inner">
                 {product.image_url && !imageError ? (
                   <img
-                    src={product.image_url}
+                    src={storefrontImage(product)}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     onError={() => setImageError(true)}
                   />
                 ) : (

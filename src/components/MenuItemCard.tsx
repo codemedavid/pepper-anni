@@ -1,3 +1,4 @@
+import { storefrontImage } from '../lib/storefrontImage';
 import React, { useState } from 'react';
 import { Package, Plus } from 'lucide-react';
 import type { Product, ProductVariation } from '../types';
@@ -60,9 +61,10 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({
       <div className="relative h-32 overflow-hidden bg-gradient-to-b from-brand-100 to-brand-50 sm:h-48">
         {product.image_url && !imageError ? (
           <img
-            src={product.image_url}
+            src={storefrontImage(product)}
+            loading="lazy"
             alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
             onError={() => setImageError(true)}
           />
         ) : (
